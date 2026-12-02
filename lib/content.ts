@@ -239,7 +239,7 @@ export type Project = {
   tagline: string;
   summary: string;
   year: string;
-  status: "Live demo" | "Source available";
+  status: "Live demo" | "Source available" | "Private beta";
   kind: string;
   role: string;
   focus: string;
@@ -391,8 +391,146 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "meet-ai",
+    slug: "taitho",
     index: "02",
+    title: "TaiTho",
+    tagline: "The MacBook notch, made useful: music, Claude Code, clipboard, timers and eye breaks, one hover away.",
+    summary:
+      "A native macOS app written in SwiftUI and AppKit that turns the notch into a small hub: live activities beside the notch, Now Playing for any player, a Claude Code companion with sessions, quota and approvals, a clipboard history and file shelf, a lunar calendar, timers with a 20-20-20 eye-break overlay, and its own Settings app.",
+    year: "2026",
+    status: "Private beta",
+    kind: "Native macOS app · Personal project",
+    role: "Solo developer — product, interaction design and Swift engineering, built with Claude Code as a pair programmer",
+    focus: "Native UI, motion and system integration",
+    tags: ["Swift", "SwiftUI", "AppKit", "ScreenCaptureKit", "EventKit", "Claude Code hooks"],
+    image: {
+      src: "/projects/taitho-overview.webp",
+      alt: "TaiTho expanded under the MacBook notch: Claude Code session, music player, clipboard cards and a timer dial",
+      width: 1440,
+      height: 900,
+    },
+    gallery: [
+      {
+        src: "/projects/taitho-claude.webp",
+        alt: "Claude Code page in the notch with the running command, model, elapsed time and tool chips",
+        width: 1440,
+        height: 900,
+        caption: "Claude Code page: what the session is running right now, which model, how long, and the tools it has used",
+      },
+      {
+        src: "/projects/taitho-glance.webp",
+        alt: "Closed notch with a pixel mascot on the left and a pulsing grid on the right",
+        width: 1440,
+        height: 900,
+        caption: "Closed state: a glance tells you Claude is working, music is playing or a recording is running",
+      },
+      {
+        src: "/projects/taitho-music.webp",
+        alt: "Music page with artwork, synced lyrics line and playback controls",
+        width: 1440,
+        height: 900,
+        caption: "Now Playing for any app, including YouTube in the browser, with artwork and synced lyrics",
+      },
+      {
+        src: "/projects/taitho-clipboard.webp",
+        alt: "Clipboard history cards with images, notes, code and colours",
+        width: 1440,
+        height: 900,
+        caption: "Clipboard history with search and pins, next to a file shelf you fill by dragging onto the notch",
+      },
+      {
+        src: "/projects/taitho-eyebreak.webp",
+        alt: "Eye-break banner with snooze buttons and the full-screen blur overlay",
+        width: 1440,
+        height: 900,
+        caption: "20-20-20 eye breaks: a one-minute warning you can snooze, then a soft full-screen overlay",
+      },
+      {
+        src: "/projects/taitho-timer.webp",
+        alt: "Compact timer with a horizontal ruler dial set to 25 minutes",
+        width: 1440,
+        height: 900,
+        caption: "A compact timer: drag the ruler, press play, or go full screen for focus",
+      },
+    ],
+    links: [],
+    linksNote:
+      "The repository is private while the app is in a closed beta with friends; a notarized public download is planned.",
+    overview: [
+      "The notch on recent MacBooks is dead space in the middle of the menu bar. TaiTho turns it into a place you check without switching apps: hover over it and it expands into pages for music, Claude Code, the clipboard, screen capture, system load, the calendar and timers.",
+      "When it is closed it still works: small live activities sit on both sides of the notch, so a glance tells you a Claude Code session is busy, a song is playing or a timer is running, and banners with buttons appear when something needs you.",
+    ],
+    problem:
+      "A notch app lives at the most visible spot on the screen. It has to feel instant and calm, never steal focus or clicks from the app underneath, keep working across screens, full-screen video and Spaces, and only ask for macOS permissions when a feature actually needs them.",
+    solution:
+      "A borderless panel per screen sits above the menu bar and only captures the mouse inside the notch's current shape. SwiftUI draws the shape and its spring motion; small stores feed each page from system frameworks, a Now Playing bridge and a Claude Code hook that talks to the app over a private Unix socket. Everything stays on the Mac.",
+    contributions: [
+      "Designed the interaction model: dots for the main pages and a capsule for tools, hover with a grace area so the notch never closes under a moving cursor, swipe and hotkey to open, and a floating quick bar that only appears while the notch is open.",
+      "Built an activity center that ranks live activities and queues banners, with sticky banners, countdowns and action buttons that work without opening the notch.",
+      "Built a Claude Code companion: a small hook CLI that always exits 0 and forwards events over a 0600 Unix socket, session list and detail pages, 5-hour and weekly quota from the statusline, and approvals from the notch.",
+      "Brought Now Playing to every app with an Objective-C bridge that streams JSON lines from a helper process, plus Apple Events for Music and Spotify and synced lyrics from LRCLIB.",
+      "Implemented screen capture and recording with ScreenCaptureKit, Vietnamese OCR with Vision, a lunar calendar with EventKit reminders, timers, Pomodoro and a 20-20-20 eye-break overlay that only counts active use.",
+      "Built the tooling around it without Xcode: SwiftPM builds, an offscreen renderer that exports every page to PNG for UI review, a screenshot pipeline for marketing images, stable self-signed code signing so permissions survive rebuilds, and a data migration for the app's rename.",
+    ],
+    architecture: {
+      layers: [
+        { name: "Shell", nodes: ["NSPanel per screen above the menu bar", "Hover · swipe · hotkey input", "Full-screen and Space detection"] },
+        { name: "UI", nodes: ["SwiftUI notch shape and spring motion", "Pages: Music, Claude, Clipboard, Capture, System, Calendar, Timers", "Activity center: live activities and banners"] },
+        { name: "Services", nodes: ["Now Playing bridge", "Claude Code hook CLI", "ScreenCaptureKit · EventKit · Vision · CoreAudio"] },
+        { name: "Data", nodes: ["Local JSON and UserDefaults", "Token estimate from local transcripts", "Settings app with permission center"] },
+      ],
+      flows: [
+        "hook events over a 0600 Unix socket",
+        "JSON lines from the media bridge",
+        "stores publish to SwiftUI pages",
+        "offscreen render to PNG for review",
+      ],
+      notes: [
+        "No server: data stays on the Mac; the lyrics lookup sends only the title, artist and duration.",
+        "Every macOS permission is requested the first time its feature is used, never at launch.",
+      ],
+    },
+    stack: [
+      { group: "Language & UI", items: ["Swift", "SwiftUI", "AppKit", "Combine"] },
+      { group: "System frameworks", items: ["ScreenCaptureKit", "EventKit", "Vision", "CoreAudio", "ServiceManagement"] },
+      { group: "Integration", items: ["Claude Code hooks & statusline", "Now Playing (MediaRemote)", "Apple Events", "Unix domain sockets"] },
+      { group: "Build & QA", items: ["SwiftPM without Xcode", "Offscreen PNG rendering", "Self-signed code signing", "Python + Pillow screenshot pipeline"] },
+    ],
+    features: [
+      { title: "Claude Code on the notch", body: "Running command, model, elapsed time, tool history and quota; banners when a session finishes or needs approval." },
+      { title: "Music from any app", body: "Artwork, seek, controls and synced lyrics for Spotify, Apple Music and browser video." },
+      { title: "Clipboard & shelf", body: "Searchable history with pins, images and colours, plus a temporary shelf for files dropped on the notch." },
+      { title: "Calendar & reminders", body: "A week strip with the lunar date, events and reminders, and a heads-up before meetings with a join button." },
+      { title: "Timers & eye breaks", body: "A ruler dial timer, Pomodoro, focus mode and a 20-20-20 reminder with a gentle full-screen overlay." },
+      { title: "Calm by design", body: "Hides for full-screen video, asks for permissions only when needed, and stays light on CPU when nothing is happening." },
+    ],
+    challenges: [
+      {
+        title: "Now Playing for every player",
+        problem:
+          "Recent macOS versions stop third-party apps from reading the system Now Playing information, so browser video and most players were invisible.",
+        approach:
+          "A small Objective-C bridge runs inside a system helper process and streams track, artwork and state as JSON lines; Music and Spotify fall back to Apple Events.",
+      },
+      {
+        title: "A notch that never fights the cursor",
+        problem:
+          "Pages have different widths, so clicking a page dot could leave the cursor outside the smaller notch and close it instantly; hover states could also stick when the panel stopped receiving mouse events.",
+        approach:
+          "Hit areas that follow the live shape, a grace region that keeps the old area active until the cursor leaves it, and explicit resets of hover state whenever a panel hides.",
+      },
+      {
+        title: "Permissions that survive updates",
+        problem:
+          "Ad-hoc signed builds look like a new app to macOS after every rebuild, so calendar, screen recording and Bluetooth access had to be granted again and again.",
+        approach:
+          "A stable self-signed code signing identity picked up by the build script, so the designated requirement no longer changes; permissions are asked once and kept.",
+      },
+    ],
+  },
+  {
+    slug: "meet-ai",
+    index: "03",
     title: "Meet.AI",
     tagline: "Video meetings where an AI agent joins the call, then writes the notes.",
     summary:
@@ -499,7 +637,7 @@ export const projects: Project[] = [
   },
   {
     slug: "book-review",
-    index: "03",
+    index: "04",
     title: "Book Review Platform",
     tagline: "A Spring Boot API with JWT auth, roles and a React client.",
     summary:
@@ -603,7 +741,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vehicle-telemetry",
-    index: "04",
+    index: "05",
     title: "Vehicle Telemetry System",
     tagline: "10 Hz sensor streaming to an Android Automotive dashboard.",
     summary:
