@@ -400,7 +400,7 @@ export const projects: Project[] = [
     year: "2026",
     status: "Private beta",
     kind: "Native macOS app · Personal project",
-    role: "Solo developer — product, interaction design and Swift engineering, built with Claude Code as a pair programmer",
+    role: "Solo developer — product, interaction design and Swift engineering",
     focus: "Native UI, motion and system integration",
     tags: ["Swift", "SwiftUI", "AppKit", "ScreenCaptureKit", "EventKit", "Claude Code hooks"],
     image: {
