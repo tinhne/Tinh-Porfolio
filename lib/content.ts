@@ -419,7 +419,7 @@ export const projects: Project[] = [
       },
       {
         src: "/projects/taitho-glance.webp",
-        alt: "Closed notch with a pixel mascot on the left and a pulsing grid on the right",
+        alt: "Closed notch with a pixel bunny mascot on the left and a pulsing grid on the right",
         width: 1440,
         height: 900,
         caption: "Closed state: a glance tells you Claude is working, music is playing or a recording is running",
