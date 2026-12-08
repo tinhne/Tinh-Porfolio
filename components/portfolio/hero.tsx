@@ -6,18 +6,24 @@ import { Magnetic } from "./magnetic";
 import { SystemMap } from "./system-map";
 import { button } from "./primitives";
 
-/** One line of display type that rises out of a mask. CSS-only, so it paints before hydration. */
+/**
+ * One line of display type that rises out of a mask. CSS-only, so it paints before hydration.
+ * `maskClassName` must carry the line's type size (e.g. "display"): the mask's 0.12em of descender
+ * room is measured in the mask's own font-size, and at the 16px default it clips the "g".
+ */
 function Line({
   children,
   delay,
   className,
+  maskClassName,
 }: {
   children: ReactNode;
   delay: number;
   className?: string;
+  maskClassName?: string;
 }) {
   return (
-    <span className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
+    <span className={cn("-mb-[0.12em] block overflow-hidden pb-[0.12em]", maskClassName)}>
       <span className={cn("rise block", className)} style={{ animationDelay: `${delay}s` }}>
         {children}
       </span>
@@ -73,10 +79,10 @@ export function Hero() {
               {site.name}
             </span>
           </Line>
-          <Line delay={0.18} className="display text-ink">
+          <Line delay={0.18} maskClassName="display" className="display text-ink">
             Software Engineer<span className="text-brand">.</span>
           </Line>
-          <Line delay={0.3} className="display text-ink-4 lg:pl-[25%]">
+          <Line delay={0.3} maskClassName="display" className="display text-ink-4 lg:pl-[25%]">
             AI Product Builder<span className="text-pulse">.</span>
           </Line>
         </h1>

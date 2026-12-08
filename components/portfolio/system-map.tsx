@@ -89,7 +89,9 @@ export function SystemMap() {
           </span>
         </div>
 
-        <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+        {/* Node text is sized by the map's own width (container query), not the viewport:
+            from lg up the map sits in half a row, so viewport breakpoints made its boxes smaller at xl than at md. */}
+        <div className="@container relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
           {/* blueprint dot grid */}
           <div
             aria-hidden
@@ -171,7 +173,7 @@ export function SystemMap() {
                   "fade-up absolute flex border bg-canvas text-left transition-[border-color,background-color,opacity] duration-300 before:absolute before:-inset-1.5 before:content-['']",
                   isBar
                     ? "items-center justify-between gap-3 px-2 sm:px-3"
-                    : "flex-col items-center justify-center px-1 sm:items-start sm:justify-between sm:px-2.5 sm:py-2 lg:items-center lg:justify-center lg:px-1 lg:py-0 xl:items-start xl:justify-between xl:px-2.5 xl:py-2",
+                    : "flex-col items-center justify-center px-1 @min-[500px]:items-start @min-[500px]:justify-between @min-[500px]:px-2.5 @min-[500px]:py-1.5",
                   isActive
                     ? "z-10 border-brand bg-panel"
                     : related
@@ -189,14 +191,16 @@ export function SystemMap() {
               >
                 <span
                   className={cn(
-                    "font-mono text-[9.5px] uppercase leading-none tracking-[0.12em] sm:text-[11px]",
+                    "shrink-0 whitespace-nowrap font-mono text-[9.5px] uppercase leading-none tracking-[0.12em] sm:text-[11px]",
                     isActive ? "text-brand" : "text-ink-3",
                   )}
                 >
-                  <span className="hidden text-ink-4 sm:inline lg:hidden xl:inline">N.0{i + 1} </span>
+                  {/* "N.03 INTERFACE" fits one line only when the map is >= 680px wide */}
+                  <span className="hidden text-ink-4 @min-[680px]:inline">N.0{i + 1} </span>
                   {node.label}
                 </span>
-                <span className="hidden truncate text-[13px] leading-tight text-ink sm:block md:text-[14px] lg:hidden xl:block">
+                {/* the value line needs a box tall enough for two lines: map >= 500px */}
+                <span className="hidden shrink-0 truncate text-[13px] leading-tight text-ink md:text-[14px] @min-[500px]:block">
                   {node.short}
                 </span>
               </button>
