@@ -12,7 +12,8 @@ function Word({
   progress: MotionValue<number>;
   range: [number, number];
 }) {
-  const opacity = useTransform(progress, range, [0.24, 1]);
+  // Unlit words stay readable (0.5, not 0.24): the About copy must read before it is fully lit.
+  const opacity = useTransform(progress, range, [0.5, 1]);
   return <motion.span style={{ opacity }}>{children} </motion.span>;
 }
 
@@ -20,7 +21,7 @@ function Word({
 export function ScrollText({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.55"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "end 0.8"] });
   const words = text.split(" ");
 
   if (reduce) return <p className={className}>{text}</p>;

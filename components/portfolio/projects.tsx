@@ -39,7 +39,7 @@ function FeaturedProject({ project, flip }: { project: Project; flip: boolean })
             <ParallaxImage shot={project.image} sizes="(min-width: 1024px) 760px, 100vw" />
           </div>
           <div className="label flex items-center justify-between gap-4 border-t border-rule px-4 py-3">
-            <span className="truncate">
+            <span className="min-w-0 text-pretty">
               <span className="text-brand">fig. P{project.index}</span> — {project.kind}
             </span>
             <span className="hidden shrink-0 items-center gap-2 text-ink-2 sm:flex">

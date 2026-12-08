@@ -44,7 +44,7 @@ function Lane({ who }: { who: "me" | "agent" }) {
               {text ? (
                 <div
                   className={cn(
-                    "relative z-10 w-full border bg-canvas p-2.5 text-[13px] leading-snug text-ink-2 hyphens-auto xl:p-3 xl:text-[14px]",
+                    "relative z-10 w-full border bg-canvas p-2.5 text-[13px] leading-snug text-ink-2 xl:p-3 xl:text-[14px]",
                     who === "me" ? "border-brand/40" : "border-pulse/40",
                   )}
                 >

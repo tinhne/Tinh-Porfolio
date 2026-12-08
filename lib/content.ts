@@ -98,7 +98,7 @@ export const about = {
     { label: "Based in", value: "Hanoi, Vietnam · GMT+7" },
     { label: "Education", value: "B.IT, Duy Tan University, 2025" },
     { label: "Builds with", value: "TypeScript, Java, PostgreSQL" },
-    { label: "AI in use", value: "Gemini, OpenAI, Claude Code" },
+    { label: "AI in use", value: "Gemini, OpenAI" },
     { label: "Code", value: "github.com/tinhne" },
   ],
 };
@@ -182,10 +182,9 @@ export const experience: Experience[] = [
     contributions: [
       "Build and maintain website features and templates inside the multi-tenant website builder.",
       "Turn Figma designs into responsive, production-ready pages across desktop, tablet and mobile.",
-      "Use AI coding agents (Claude Code) daily for implementation, refactoring, debugging and documentation — every change still goes through my own review.",
       "Debug site functionality and fix layout, performance and quality issues before release.",
     ],
-    tech: ["WordPress", "WooCommerce", "Elementor", "PHP", "JavaScript", "Claude Code"],
+    tech: ["WordPress", "WooCommerce", "Elementor", "PHP", "JavaScript"],
   },
   {
     company: "Tomosia Vietnam",
@@ -987,12 +986,6 @@ export const aiCapabilities: Capability[] = [
     summary: "Coding agents as part of a disciplined workflow, not a replacement for one.",
     items: [
       {
-        name: "Claude Code",
-        detail: "Daily driver for implementation, refactoring and codebase exploration.",
-        evidence: "work",
-        refs: ["margick"],
-      },
-      {
         name: "Debugging with agents",
         detail: "Reproduce first, then let the agent trace and propose — I confirm the root cause.",
         evidence: "work",
@@ -1137,7 +1130,6 @@ export const skillGroups: SkillGroup[] = [
       { name: "Gemini API", refs: ["meet-ai", "retailops"] },
       { name: "OpenAI API", refs: ["meet-ai"] },
       { name: "Inngest", refs: ["meet-ai"] },
-      { name: "Claude Code", refs: ["margick"] },
       { name: "AI coding agents", refs: ["margick"] },
       { name: "Workflow automation", refs: ["meet-ai", "tomosia", "devhelp"] },
     ],
@@ -1212,11 +1204,11 @@ export const achievements: Achievement[] = [
   },
   {
     title: "VinAI Practical Program",
-    org: "VinAI",
+    org: "VinUni",
     kind: "Program",
-    result: "Level 2 · Cohort 5",
-    // CONFIRM: set to true once verified.
-    confirmed: false,
+    result: "Level 2 · Cohort 5 · In progress",
+    // Confirmed by Tinh on 2026-12-08: this is the program at VinUni.
+    confirmed: true,
   },
 ];
 

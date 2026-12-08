@@ -35,6 +35,7 @@ const spec = [
   { label: "Focus", value: "Full-stack & AI-powered products" },
   { label: "Stack", value: "TypeScript · Java · PostgreSQL" },
   { label: "Now", value: "Product engineering at Margick" },
+  { label: "Learning", value: "VinAI Practical Program, VinUni" },
   { label: "Before", value: "Backend intern at Tomosia" },
 ];
 
@@ -44,7 +45,7 @@ export function Hero() {
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="halo absolute -right-[25%] -top-[45%] h-[110vmax] w-[110vmax] rounded-full" />
         <div className="container-x relative h-full">
-          <div className="columns-guide h-full border-r border-rule" />
+          <div className="columns-guide hidden h-full border-r border-rule lg:block" />
         </div>
       </div>
 
@@ -53,12 +54,10 @@ export function Hero() {
           className="fade-up label flex items-center justify-between gap-4 border-b border-rule pb-3"
           style={{ animationDelay: "0.05s" }}
         >
-          <span>
-            <span className="text-ink-4">{site.coords}</span>
-            <span className="hidden sm:inline"> — </span>
-            <span className="block sm:inline">{site.location}</span>
+          <span className="hidden sm:inline">
+            <span className="text-ink-4">{site.coords}</span> — {site.location}
           </span>
-          <span className="text-right">
+          <span className="sm:text-right">
             {site.availability ? (
               <span className="inline-flex items-center gap-2 text-ink-2">
                 <span className="pulse-dot size-1.5 rounded-full bg-pulse" />
@@ -89,16 +88,12 @@ export function Hero() {
 
         <div className="mt-10 grid grid-cols-1 gap-14 md:mt-12 lg:grid-cols-12 lg:gap-8">
           <div className="flex flex-col lg:col-span-6 lg:pr-4">
-            <p
-              className="fade-up lead max-w-[34ch] text-ink-2"
-              style={{ animationDelay: "0.45s" }}
-            >
+            {/* No entrance animation on the hero copy: it is the LCP element, and measured in Chrome
+                its LCP time waited for the entrance animation to finish. */}
+            <p className="lead max-w-[34ch] text-ink-2">
               {site.statement}
             </p>
-            <p
-              className="fade-up mt-5 max-w-[46ch] text-[16px] leading-relaxed text-ink-3"
-              style={{ animationDelay: "0.52s" }}
-            >
+            <p className="mt-5 max-w-[46ch] text-[16px] leading-relaxed text-ink-3">
               I focus on the parts users never see but always feel — APIs, data, background jobs —
               and increasingly on the AI features built on top of them.
             </p>
@@ -157,7 +152,7 @@ export function Hero() {
         </div>
 
         <dl
-          className="fade-up mt-16 grid grid-cols-2 border-t border-rule md:mt-20 lg:grid-cols-4"
+          className="fade-up mt-16 grid grid-cols-2 border-t border-rule md:mt-20 lg:grid-cols-5"
           style={{ animationDelay: "0.85s" }}
         >
           {spec.map((item, i) => (
@@ -167,7 +162,8 @@ export function Hero() {
                 "py-5 pr-4",
                 i % 2 === 1 && "border-l border-rule pl-4",
                 i >= 2 && "border-t border-rule lg:border-t-0",
-                i === 2 && "lg:border-l lg:pl-4",
+                i > 0 && i % 2 === 0 && "lg:border-l lg:pl-4",
+                i === spec.length - 1 && i % 2 === 0 && "col-span-2 lg:col-span-1",
               )}
             >
               <dt className="label text-ink-4">{item.label}</dt>

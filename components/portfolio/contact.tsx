@@ -56,7 +56,11 @@ export function Contact() {
               href={`mailto:${site.email}`}
               className="group inline-flex min-w-0 items-center gap-3 text-[clamp(1.35rem,4.2vw,3.25rem)] font-medium tracking-[-0.035em] text-ink"
             >
-              <span className="link-draw truncate">{site.email}</span>
+              {/* wraps after "@" on very narrow phones instead of cutting the address */}
+              <span className="link-draw min-w-0">
+                {site.email.split("@")[0]}@<wbr />
+                {site.email.split("@")[1]}
+              </span>
               <ArrowUpRight
                 aria-hidden
                 className="size-[0.8em] shrink-0 text-ink-4 transition-transform duration-500 ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-brand"
