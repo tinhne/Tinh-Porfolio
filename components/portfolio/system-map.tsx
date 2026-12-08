@@ -89,147 +89,209 @@ export function SystemMap() {
           </span>
         </div>
 
-        {/* Node text is sized by the map's own width (container query), not the viewport:
-            from lg up the map sits in half a row, so viewport breakpoints made its boxes smaller at xl than at md. */}
-        <div className="@container relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
-          {/* blueprint dot grid */}
-          <div
-            aria-hidden
-            className="absolute inset-0 opacity-60 [background-image:radial-gradient(var(--rule-strong)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"
-          />
+        {/* Outer container: below 400px (every phone) the diagram's boxes are too small to read or tap,
+            so the same eight nodes render as a list instead. */}
+        <div className="@container">
+          {/* Node text is sized by the map's own width (container query), not the viewport:
+              from lg up the map sits in half a row, so viewport breakpoints made its boxes smaller at xl than at md. */}
+          <div className="@container relative hidden w-full @min-[400px]:block" style={{ aspectRatio: `${W} / ${H}` }}>
+            {/* blueprint dot grid */}
+            <div
+              aria-hidden
+              className="absolute inset-0 opacity-60 [background-image:radial-gradient(var(--rule-strong)_1px,transparent_1px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_85%)]"
+            />
 
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            className="absolute inset-0 h-full w-full"
-            aria-hidden
-            fill="none"
-          >
-            {edges.map((e, i) => {
-              const lit = active && (e.a === active.id || e.b === active.id);
-              return (
-                <path
-                  key={e.d}
-                  d={e.d}
-                  pathLength={1}
-                  className="draw transition-[stroke,opacity] duration-300"
-                  style={{ animationDelay: `${0.7 + i * 0.08}s` }}
-                  stroke={lit ? "var(--brand)" : "var(--rule-strong)"}
-                  strokeOpacity={active && !lit ? 0.45 : 1}
-                  strokeWidth={lit ? 1.6 : 1.25}
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              className="absolute inset-0 h-full w-full"
+              aria-hidden
+              fill="none"
+            >
+              {edges.map((e, i) => {
+                const lit = active && (e.a === active.id || e.b === active.id);
+                return (
+                  <path
+                    key={e.d}
+                    d={e.d}
+                    pathLength={1}
+                    className="draw transition-[stroke,opacity] duration-300"
+                    style={{ animationDelay: `${0.7 + i * 0.08}s` }}
+                    stroke={lit ? "var(--brand)" : "var(--rule-strong)"}
+                    strokeOpacity={active && !lit ? 0.45 : 1}
+                    strokeWidth={lit ? 1.6 : 1.25}
+                  />
+                );
+              })}
+              {terminals.map((t, i) => (
+                <rect
+                  key={i}
+                  x={t.x - 2}
+                  y={t.y - 2}
+                  width={4}
+                  height={4}
+                  fill="var(--canvas)"
+                  stroke="var(--ink-4)"
+                  strokeWidth={1}
                 />
+              ))}
+              {packets.map((p) => (
+                <rect
+                  key={p.d}
+                  className="packet"
+                  x={-2.5}
+                  y={-2.5}
+                  width={5}
+                  height={5}
+                  fill="var(--pulse)"
+                  opacity={0}
+                >
+                  <animateMotion path={p.d} dur={p.dur} begin={p.begin} repeatCount="indefinite" />
+                  <animate
+                    attributeName="opacity"
+                    values="0;1;1;0"
+                    keyTimes="0;0.1;0.85;1"
+                    dur={p.dur}
+                    begin={p.begin}
+                    repeatCount="indefinite"
+                  />
+                </rect>
+              ))}
+            </svg>
+
+            {nodes.map((node, i) => {
+              const isActive = active?.id === node.id;
+              const related =
+                active && edges.some((e) => (e.a === active.id && e.b === node.id) || (e.b === active.id && e.a === node.id));
+              const isBar = node.id === "runtime";
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-describedby="system-map-readout"
+                  onMouseEnter={() => setActive(node)}
+                  onFocus={() => setActive(node)}
+                  onClick={() => setActive(node)}
+                  className={cn(
+                    "fade-up absolute flex border bg-canvas text-left transition-[border-color,background-color,opacity] duration-300 before:absolute before:-inset-1.5 before:content-['']",
+                    isBar
+                      ? "items-center justify-between gap-3 px-2 sm:px-3"
+                      : "flex-col items-center justify-center px-1 @min-[500px]:items-start @min-[500px]:justify-between @min-[500px]:px-2.5 @min-[500px]:py-1.5",
+                    isActive
+                      ? "z-10 border-brand bg-panel"
+                      : related
+                        ? "border-brand/50"
+                        : "border-rule-strong hover:border-ink-4",
+                    active && !isActive && !related && "opacity-60",
+                  )}
+                  style={{
+                    left: pct(node.x, W),
+                    top: pct(node.y, H),
+                    width: pct(node.w, W),
+                    height: pct(node.h, H),
+                    animationDelay: `${0.75 + i * 0.07}s`,
+                  }}
+                >
+                  <span
+                    className={cn(
+                      "shrink-0 whitespace-nowrap font-mono text-[9.5px] uppercase leading-none tracking-[0.12em] sm:text-[11px]",
+                      isActive ? "text-brand" : "text-ink-3",
+                    )}
+                  >
+                    {/* "N.03 INTERFACE" fits one line only when the map is >= 680px wide */}
+                    <span className="hidden text-ink-4 @min-[680px]:inline">N.0{i + 1} </span>
+                    {node.label}
+                  </span>
+                  {/* the value line needs a box tall enough for two lines: map >= 500px */}
+                  <span className="hidden shrink-0 truncate text-[13px] leading-tight text-ink md:text-[14px] @min-[500px]:block">
+                    {node.short}
+                  </span>
+                </button>
               );
             })}
-            {terminals.map((t, i) => (
-              <rect
-                key={i}
-                x={t.x - 2}
-                y={t.y - 2}
-                width={4}
-                height={4}
-                fill="var(--canvas)"
-                stroke="var(--ink-4)"
-                strokeWidth={1}
-              />
-            ))}
-            {packets.map((p) => (
-              <rect
-                key={p.d}
-                className="packet"
-                x={-2.5}
-                y={-2.5}
-                width={5}
-                height={5}
-                fill="var(--pulse)"
-                opacity={0}
-              >
-                <animateMotion path={p.d} dur={p.dur} begin={p.begin} repeatCount="indefinite" />
-                <animate
-                  attributeName="opacity"
-                  values="0;1;1;0"
-                  keyTimes="0;0.1;0.85;1"
-                  dur={p.dur}
-                  begin={p.begin}
-                  repeatCount="indefinite"
-                />
-              </rect>
-            ))}
-          </svg>
+          </div>
 
-          {nodes.map((node, i) => {
-            const isActive = active?.id === node.id;
-            const related =
-              active && edges.some((e) => (e.a === active.id && e.b === node.id) || (e.b === active.id && e.a === node.id));
-            const isBar = node.id === "runtime";
-            return (
+          <MapList active={active} onToggle={(node) => setActive(active?.id === node.id ? null : node)} />
+
+          <figcaption
+            id="system-map-readout"
+            aria-live="polite"
+            className="mt-3 hidden min-h-[3.5rem] items-start gap-3 border-t border-rule pt-3 sm:mt-4 @min-[400px]:flex"
+          >
+            <span className="label shrink-0 pt-px text-brand">
+              {active ? `N.0${activeIndex + 1}` : "Tip"}
+            </span>
+            {active ? (
+              <span className="text-[14px] leading-relaxed text-ink-3 sm:text-[15px]">
+                <span className="text-ink">{active.tech}</span>
+                <span className="text-ink-4"> — used in </span>
+                <RefLinks ids={active.refs} className="align-baseline" />
+              </span>
+            ) : (
+              <span className="text-[14px] leading-relaxed text-ink-3 sm:text-[15px]">
+                The shape of the systems I build. Hover or tap a node to see the stack and the projects
+                where I used it.
+              </span>
+            )}
+          </figcaption>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/**
+ * Phone layout of fig. 01: the same nodes as a wired list. Rows are 44px+ tap targets with 12px+ text;
+ * tapping one opens its stack and the projects that use it right under it.
+ */
+function MapList({ active, onToggle }: { active: MapNode | null; onToggle: (node: MapNode) => void }) {
+  return (
+    <div className="@min-[400px]:hidden">
+      {/* ::before is the wire running through every row's terminal */}
+      <ol className="relative border-t border-rule before:absolute before:inset-y-0 before:left-[3px] before:w-px before:bg-rule-strong">
+        {nodes.map((node, i) => {
+          const isActive = active?.id === node.id;
+          const panelId = `system-map-node-${node.id}`;
+          return (
+            <li key={node.id} className="relative border-b border-rule">
               <button
-                key={node.id}
                 type="button"
-                aria-pressed={isActive}
-                aria-describedby="system-map-readout"
-                onMouseEnter={() => setActive(node)}
-                onFocus={() => setActive(node)}
-                onClick={() => setActive(node)}
-                className={cn(
-                  "fade-up absolute flex border bg-canvas text-left transition-[border-color,background-color,opacity] duration-300 before:absolute before:-inset-1.5 before:content-['']",
-                  isBar
-                    ? "items-center justify-between gap-3 px-2 sm:px-3"
-                    : "flex-col items-center justify-center px-1 @min-[500px]:items-start @min-[500px]:justify-between @min-[500px]:px-2.5 @min-[500px]:py-1.5",
-                  isActive
-                    ? "z-10 border-brand bg-panel"
-                    : related
-                      ? "border-brand/50"
-                      : "border-rule-strong hover:border-ink-4",
-                  active && !isActive && !related && "opacity-60",
-                )}
-                style={{
-                  left: pct(node.x, W),
-                  top: pct(node.y, H),
-                  width: pct(node.w, W),
-                  height: pct(node.h, H),
-                  animationDelay: `${0.75 + i * 0.07}s`,
-                }}
+                aria-expanded={isActive}
+                aria-controls={panelId}
+                onClick={() => onToggle(node)}
+                className="flex min-h-12 w-full items-center gap-3 py-2 pl-5 text-left"
               >
                 <span
+                  aria-hidden
                   className={cn(
-                    "shrink-0 whitespace-nowrap font-mono text-[9.5px] uppercase leading-none tracking-[0.12em] sm:text-[11px]",
+                    "absolute left-0 size-[7px] border transition-colors duration-300",
+                    isActive ? "border-brand bg-brand" : "border-ink-4 bg-canvas",
+                  )}
+                />
+                <span className="w-9 shrink-0 font-mono text-[12px] text-ink-4">N.0{i + 1}</span>
+                <span
+                  className={cn(
+                    "shrink-0 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors duration-300",
                     isActive ? "text-brand" : "text-ink-3",
                   )}
                 >
-                  {/* "N.03 INTERFACE" fits one line only when the map is >= 680px wide */}
-                  <span className="hidden text-ink-4 @min-[680px]:inline">N.0{i + 1} </span>
                   {node.label}
                 </span>
-                {/* the value line needs a box tall enough for two lines: map >= 500px */}
-                <span className="hidden shrink-0 truncate text-[13px] leading-tight text-ink md:text-[14px] @min-[500px]:block">
-                  {node.short}
-                </span>
+                <span className="ml-auto text-right text-[14px] leading-snug text-ink">{node.short}</span>
               </button>
-            );
-          })}
-        </div>
-
-        <figcaption
-          id="system-map-readout"
-          aria-live="polite"
-          className="mt-3 flex min-h-[3.5rem] items-start gap-3 border-t border-rule pt-3 sm:mt-4"
-        >
-          <span className="label shrink-0 pt-px text-brand">
-            {active ? `N.0${activeIndex + 1}` : "Tip"}
-          </span>
-          {active ? (
-            <span className="text-[14px] leading-relaxed text-ink-3 sm:text-[15px]">
-              <span className="text-ink">{active.tech}</span>
-              <span className="text-ink-4"> — used in </span>
-              <RefLinks ids={active.refs} className="align-baseline" />
-            </span>
-          ) : (
-            <span className="text-[14px] leading-relaxed text-ink-3 sm:text-[15px]">
-              The shape of the systems I build. Hover or tap a node to see the stack and the projects
-              where I used it.
-            </span>
-          )}
-        </figcaption>
-      </div>
-    </figure>
+              <div id={panelId} hidden={!isActive} className="pb-4 pl-5 text-[14px] leading-relaxed text-ink-3">
+                <span className="text-ink">{node.tech}</span>
+                <span className="text-ink-4"> — used in </span>
+                <RefLinks ids={node.refs} className="align-baseline" />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 flex items-start gap-3 text-[14px] leading-relaxed text-ink-3">
+        <span className="label shrink-0 pt-px text-brand">Tip</span>
+        The shape of the systems I build. Tap a layer to see its stack and the projects where I used it.
+      </p>
+    </div>
   );
 }
