@@ -62,7 +62,11 @@ export type RefId =
   | "clinic"
   | "blog-api"
   | "mazabank"
-  | "medical-chatbot";
+  | "medical-chatbot"
+  | "raredrive"
+  | "cvat-autolabel"
+  | "goi"
+  | "taitho";
 
 export const refs: Record<RefId, { label: string; href: string }> = {
   retailops: { label: "RetailOps Intelligence", href: "/work/retailops-intelligence" },
@@ -82,6 +86,10 @@ export const refs: Record<RefId, { label: string; href: string }> = {
     label: "Medical Chatbot",
     href: "https://github.com/tinhne/capstons2",
   },
+  raredrive: { label: "RareDrive AI", href: "/work/raredrive" },
+  "cvat-autolabel": { label: "CVAT Auto-Label", href: "/work/cvat-autolabel" },
+  goi: { label: "Gói", href: "/work/goi" },
+  taitho: { label: "TaiTho", href: "/work/taitho" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -93,12 +101,13 @@ export const about = {
   paragraphs: [
     "I'm Tinh, a software engineer based in Hanoi. I studied Information Technology at Duy Tan University in Da Nang, interned on production backend services at Tomosia, and now work on product engineering at Margick, a startup building a SaaS website builder.",
     "Most of my work sits where backend systems meet the product: APIs, data models, background jobs, and the interface that makes them useful. Lately that includes AI — putting models like Gemini and OpenAI behind real features, and using coding agents to move faster without lowering the bar on review and testing.",
+    "Since November 2026 I've been in VinUni's applied AI program (Level 2, data track), working on data for autonomous driving: mining rare scenes from unlabeled LiDAR and camera data, pre-labelling with detection and segmentation models, and checking label quality with numbers I can defend.",
   ],
   facts: [
     { label: "Based in", value: "Hanoi, Vietnam · GMT+7" },
     { label: "Education", value: "B.IT, Duy Tan University, 2025" },
-    { label: "Builds with", value: "TypeScript, Java, PostgreSQL" },
-    { label: "AI in use", value: "Gemini, OpenAI" },
+    { label: "Builds with", value: "TypeScript, Python, Java, PostgreSQL" },
+    { label: "AI in use", value: "Gemini, OpenAI, CLIP, YOLO, SAM" },
     { label: "Code", value: "github.com/tinhne" },
   ],
 };
@@ -238,7 +247,7 @@ export type Project = {
   tagline: string;
   summary: string;
   year: string;
-  status: "Live demo" | "Source available" | "Private beta";
+  status: "Live demo" | "Source available" | "Private beta" | "Competition entry" | "Internal tool";
   kind: string;
   role: string;
   focus: string;
@@ -261,10 +270,340 @@ export type Project = {
   challenges: { title: string; problem: string; approach: string }[];
 };
 
-export const projects: Project[] = [
+const projectList: Project[] = [
+  {
+    slug: "raredrive",
+    index: "01",
+    title: "RareDrive AI",
+    tagline: "A data engine that finds the rare road scenes worth labelling, explains why, and drafts the labels.",
+    summary:
+      "A scenario-aware data engine for vulnerable road user (VRU) detection on nuScenes: it ranks unlabeled frames by how rare and hard they are, explains every pick, pre-labels and QCs the chosen batch, and packages it for CVAT. Built solo as a competition entry, with every result measured, tested for label leakage and reported with its statistics.",
+    year: "2026",
+    status: "Competition entry",
+    kind: "ADAS data engineering · AI20K L2→L3 competition",
+    role: "Solo — research design, data pipeline, mining engine, experiments, backend and UI",
+    focus: "Data-centric AI and honest evaluation",
+    tags: ["Python", "PyTorch", "CLIP", "OWLv2", "YOLO", "FastAPI", "React", "three.js", "nuScenes"],
+    image: {
+      src: "/projects/raredrive-mining.webp",
+      alt: "RareDrive Scenario Mining page: a text query, weight sliders and ranked frames with score breakdowns and reasons",
+      width: 1440,
+      height: 900,
+    },
+    gallery: [
+      {
+        src: "/projects/raredrive-mining.webp",
+        alt: "Scenario Mining page with ranked frames, coloured score bars and a written reason for each pick",
+        width: 1440,
+        height: 900,
+        caption: "Scenario Mining in unlabeled mode: each frame shows what drove its score and a plain-language reason",
+      },
+      {
+        src: "/projects/raredrive-viewer.webp",
+        alt: "Sample viewer with six camera images and a 3D LiDAR point cloud",
+        width: 1440,
+        height: 820,
+        caption: "Sample viewer: six cameras next to the LiDAR point cloud, rendered with react-three-fiber",
+      },
+      {
+        src: "/projects/raredrive-qc.webp",
+        alt: "Annotation and QC page with pre-label metrics and a review queue",
+        width: 1440,
+        height: 1700,
+        caption: "Annotation & QC: draft labels from OWLv2 and YOLO, label-free QC flags and an accept / edit / reject queue",
+      },
+      {
+        src: "/projects/raredrive-benchmark.webp",
+        alt: "Benchmark page comparing random selection, RareDrive and full data",
+        width: 1440,
+        height: 1400,
+        caption: "Benchmark at a fixed labelling budget: random vs RareDrive vs full data, mean ± std over seeds",
+      },
+    ],
+    links: [],
+    linksNote:
+      "Source is private while the competition runs. The dataset is nuScenes (© Motional), used under its non-commercial terms and never stored in the repo.",
+    overview: [
+      "Labelling LiDAR is expensive, and most driving data is boring. RareDrive answers one question: with the same labelling budget, which frames should a team label first if it cares about pedestrians, cyclists and riders close to the car?",
+      "The pipeline is Discover → Mine → Explain → Pre-label & QC → Evaluate. It runs on a MacBook Air M4 with the nuScenes mini split; the larger trainval experiments run on a Colab T4 under a protocol written down before the runs.",
+    ],
+    problem:
+      "nuScenes is fully labelled, but the real-world story is unlabeled data. A mining system that quietly reads the ground truth would look great and prove nothing, and a single lucky run would prove nothing either.",
+    solution:
+      "Two strictly separated modes: unlabeled (images, raw LiDAR, ego pose and pretrained models only) for the actual mining, and oracle (ground truth) only for evaluation. A leakage test runs the unlabeled pipeline with annotations deleted and must produce the same result. Every score is a weighted sum of normalised signals that are stored and shown, and every claim is backed by multi-seed runs and corrected significance tests.",
+    contributions: [
+      "Designed the mining score from semantic (CLIP text-to-image across six cameras), rarity, spatial (LiDAR clusters shaped like people within a given range, sparse clusters as an occlusion proxy) and temporal (ego speed and braking) signals, each normalised to [0, 1] and explained with a template, not an LLM.",
+      "Measured mining without labels: Precision@20 beat random selection on 3 of 5 scenario tags after Benjamini–Hochberg correction, 1.8–8.5× (near riders 35% vs 4.1%, p = 4.5e-05, which also survives Holm; pedestrians under 8 m 40% vs 18%).",
+      "Ran a fixed-budget detector benchmark (85 trainval scenes, 20% of frames, 3 seeds): RareDrive reached 0.666 ± 0.009 near-VRU recall vs 0.646 ± 0.020 for random, recovering about 41% of the gap to full data. I report it as a trend (p = 0.21), and the earlier null result on mini as a null result.",
+      "Built pre-label and label-free QC: OWLv2 open-vocabulary drafts reach 45.6% label acceptance (vs 38.7% for COCO YOLO), with an estimated 32–50% time saving stated as an estimate with its assumptions, plus a timing study page to replace the estimate with measurements.",
+      "Shipped a labelling hand-off: `raredrive release` writes a CVAT-ready COCO draft, a review order, QC flags, an auto-generated datasheet and label spec, provenance and SHA-256 checksums. A round trip through CVAT matched 390/390 images and 709/709 boxes.",
+      "Built the tooling around it: a Typer CLI (doctor, index, embed, mine, prelabel, qc, benchmark, release, verify), a FastAPI backend, a React + Vite dashboard with a 3D LiDAR viewer, and 98 backend tests including the leakage tests.",
+    ],
+    architecture: {
+      layers: [
+        { name: "Data", nodes: ["nuScenes adapter (lazy loading)", "SQLite index", "Parquet / npz feature cache"] },
+        { name: "Mining", nodes: ["CLIP embeddings", "LiDAR VRU candidates", "Weighted score + reasons", "Diversity (no near-duplicate frames)"] },
+        { name: "Label ops", nodes: ["OWLv2 / YOLO pre-label", "Label-free QC", "Review queue", "Release package for CVAT"] },
+        { name: "Evaluation", nodes: ["Precision@K vs random / oracle", "Fixed-budget benchmark on Colab", "Welch, BH and Holm statistics"] },
+      ],
+      flows: [
+        "unlabeled mode never reads annotations",
+        "oracle mode only for evaluation",
+        "selected batch → COCO draft → CVAT",
+        "Colab results imported back to the Mac",
+      ],
+      notes: [
+        "Every API response and page is stamped with the mode that produced it.",
+        "Results are claims about a nuScenes benchmark with an AEB-oriented metric, not about real-world AEB safety.",
+      ],
+    },
+    stack: [
+      { group: "ML & data", items: ["PyTorch (MPS)", "open_clip", "OWLv2", "Ultralytics YOLO", "nuscenes-devkit", "NumPy", "pandas / pyarrow"] },
+      { group: "Backend", items: ["Python 3.12", "FastAPI", "Pydantic v2", "Typer CLI", "SQLite"] },
+      { group: "Frontend", items: ["React", "TypeScript", "Vite", "Tailwind", "react-three-fiber", "Recharts"] },
+      { group: "Experiments", items: ["Google Colab T4", "Pre-registered protocol", "pytest (98 tests)"] },
+    ],
+    features: [
+      { title: "Search by sentence", body: "Type a scene in English or Vietnamese, pick a preset, tune the weights, get ranked frames." },
+      { title: "Explained picks", body: "Each frame shows its score breakdown and a written reason: cluster distance, point count, matching camera." },
+      { title: "Two honest modes", body: "Unlabeled for mining, oracle for evaluation, with a leakage test that deletes the annotations." },
+      { title: "3D viewer", body: "Six cameras and the LiDAR point cloud side by side, streamed as binary buffers." },
+      { title: "Pre-label & QC", body: "Open-vocabulary drafts, label-free QC flags and a review queue." },
+      { title: "Ready for CVAT", body: "A release package with checksums and a verifier for the receiving team." },
+    ],
+    challenges: [
+      {
+        title: "Mining without peeking",
+        problem: "The fastest way to a great Precision@K is to let a ground-truth field leak into a feature.",
+        approach:
+          "The unlabeled adapter returns no annotations at all, and a test reruns the pipeline on a copy with annotations removed; the ranking must not change.",
+      },
+      {
+        title: "A benchmark too small to tell",
+        problem:
+          "On nuScenes mini every strategy, even full data and the oracle, scored the same recall, so the benchmark could not separate anything.",
+        approach:
+          "Reported the null result, then moved to an 85-scene trainval subset where full data clearly beats random, fixed the protocol in advance and ran three seeds per strategy on Colab.",
+      },
+      {
+        title: "Numbers a judge can attack",
+        problem: "Five scenario tags tested at once make a single p < 0.05 easy to find by chance.",
+        approach:
+          "Applied Benjamini–Hochberg and Holm corrections, wrote down which results survive each, and kept the thresholds for the tags fixed before any mining run.",
+      },
+    ],
+  },
+  {
+    slug: "cvat-autolabel",
+    index: "02",
+    title: "CVAT Auto-Label Gateway",
+    tagline: "Gives a local CVAT server real AI models, 2D and LiDAR, without the serverless stack it normally needs.",
+    summary:
+      "A small gateway that speaks the API CVAT expects from its serverless (nuclio) functions and runs the models on a Mac's GPU instead. CVAT sees it as real models: whole-task automatic annotation, per-frame detectors, click-to-mask interactors, and 3D cuboids for LiDAR tasks from a CenterPoint detector rewritten in plain PyTorch.",
+    year: "2026",
+    status: "Internal tool",
+    kind: "AI infrastructure for data labelling · Personal tool",
+    role: "Solo — API design, model integration, LiDAR pipeline, evaluation",
+    focus: "Bringing models into a labelling workflow",
+    tags: ["Python", "PyTorch", "YOLO26", "YOLOE", "SAM 2", "CenterPoint", "CVAT", "LiDAR"],
+    image: {
+      src: "/projects/cvat-autolabel-modes.webp",
+      alt: "The same street photo labelled three ways: boxes, polygons and pose skeletons",
+      width: 1440,
+      height: 900,
+    },
+    gallery: [
+      {
+        src: "/projects/cvat-autolabel-modes.webp",
+        alt: "Boxes, polygons and skeletons drawn on the same image",
+        width: 1440,
+        height: 900,
+        caption: "Each CVAT label gets output of its own type: rectangle → box, polygon → outline (YOLO + MobileSAM), skeleton → 17 COCO keypoints",
+      },
+      {
+        src: "/projects/cvat-autolabel-traffic.webp",
+        alt: "Grid of traffic camera frames with vehicle boxes and day/night and road-condition tags",
+        width: 1440,
+        height: 675,
+        caption: "A per-task model generated from the task's own labels: Vietnamese class names, plus CLIP scene tags (day / night, wet road)",
+      },
+    ],
+    links: [],
+    linksNote: "A local tool for my own CVAT setup; the source is not published.",
+    overview: [
+      "CVAT only shows models in its Models page when it runs them on nuclio, a serverless platform that is heavy to run on a laptop and has no access to Apple's GPU. That meant a local CVAT had no AI assistance at all.",
+      "The gateway imitates the small part of the nuclio API that CVAT calls, so CVAT treats it as a set of real functions, and runs the models natively on the Mac with Metal (MPS).",
+    ],
+    problem:
+      "Labelling teams need pre-labels in the tool they already use, in the exact shape each label expects (boxes, polygons, masks, keypoints, tags, 3D cuboids), and they need to know how far to trust them.",
+    solution:
+      "A gateway on port 8070 that lists functions and handles invocations, loads models lazily (at most three in memory), maps each CVAT label to the right output type, and can generate a dedicated model for a task from its label list. For LiDAR tasks it writes cuboids frame by frame or as tracks with keyframes only, so CVAT interpolates between them.",
+    contributions: [
+      "Implemented the nuclio-compatible endpoints CVAT uses for automatic annotation, detectors and interactors (MobileSAM and SAM 2.1 for click-to-mask).",
+      "Made output follow the label type: rectangles, polygons and masks (YOLO boxes refined by SAM), ellipses, points, skeletons and image tags (CLIP zero-shot).",
+      "Added per-task models: labels in any language, including Vietnamese, become open-vocabulary prompts for YOLOE, or a custom-trained YOLO26 checkpoint.",
+      "Rewrote CenterPoint-PointPillars inference in plain PyTorch with the official nuScenes weights, so it runs without mmdet3d: 0.1 s per frame on MPS, 93% precision and 72% recall at 0.5 confidence on 162 validation frames the model never saw (vs 64% / 52% for my geometric baseline).",
+      "Built LiDAR tracking for CVAT: ego-motion from BEV image correlation (CVAT stores no pose), a constant-velocity tracker, gap filling and keyframe reduction that matches how CVAT interpolates. In a real CVAT task (41 frames) it wrote 23 tracks in 11 s, MOTA 55%.",
+      "Measured before trusting: a gold-set calibration command, threshold sweeps per model (YOLOE and SAM 3 have very different confidence scales), and a QC report with links to the exact frame.",
+    ],
+    architecture: {
+      layers: [
+        { name: "CVAT", nodes: ["Models page", "Automatic annotation", "AI Tools: detectors, interactors"] },
+        { name: "Gateway", nodes: ["GET /api/functions", "POST /api/function_invocations", "Label → output type mapping", "Control page :8070"] },
+        { name: "Models", nodes: ["YOLO26 / YOLOE / YOLO-pose", "MobileSAM / SAM 2.1 / SAM 3", "CLIP tags", "CenterPoint (LiDAR)"] },
+        { name: "Ops", nodes: ["Lazy loading, max 3 in RAM", "Gold-set calibration", "LiDAR QC report", "launchd agent"] },
+      ],
+      flows: [
+        "CVAT (Docker) → host.docker.internal:8070",
+        "frames in, typed shapes out",
+        "tracks written back over CVAT REST",
+      ],
+      notes: [
+        "Read-only by default when evaluating against a team's gold job.",
+        "Confidence thresholds are chosen per model on a gold set, never copied between models.",
+      ],
+    },
+    stack: [
+      { group: "Models", items: ["Ultralytics YOLO26 / YOLOE", "SAM 2.1 / MobileSAM / SAM 3", "OpenAI CLIP", "CenterPoint-PointPillars"] },
+      { group: "Runtime", items: ["Python", "PyTorch (MPS / CPU)", "NumPy", "OpenCV"] },
+      { group: "Integration", items: ["CVAT 2.7x REST API", "nuclio function API", "Docker networking", "macOS launchd"] },
+    ],
+    features: [
+      { title: "Models in CVAT", body: "Automatic annotation for a whole task, detectors per frame, click-to-mask interactors." },
+      { title: "Right shape per label", body: "Boxes, polygons, masks, keypoints and tags, each where CVAT expects it." },
+      { title: "Any label, any language", body: "Open-vocabulary prompts generated from the task's own labels." },
+      { title: "LiDAR cuboids", body: "Per-frame shapes or keyframe tracks from CenterPoint, with heading and size cleaned up." },
+    ],
+    challenges: [
+      {
+        title: "CVAT knows nothing about motion",
+        problem: "Tracking cuboids across frames needs the car's own motion, but CVAT stores only the point clouds.",
+        approach:
+          "Estimated ego-motion by matching bird's-eye-view images with FFT correlation, then compensated it inside a constant-velocity tracker.",
+      },
+      {
+        title: "A detector without its framework",
+        problem: "CenterPoint normally needs mmdet3d and CUDA, neither of which runs on a Mac.",
+        approach:
+          "Re-implemented pillar encoding, backbone, heads and circle-NMS decoding in plain PyTorch and NumPy, then checked boxes and headings against ground truth (92% of cars within 22° yaw).",
+      },
+    ],
+  },
+  {
+    slug: "goi",
+    index: "04",
+    title: "Gói",
+    tagline: "Gift a month of ChatGPT, Spotify or Canva with a link that opens like a 3D gift box.",
+    summary:
+      "A gifting product for digital subscriptions in Vietnam. The sender picks a gift, wrapping, occasion and message and pays by bank QR; the recipient presses and holds to tear the paper, the lid pops with light and confetti, and only then chooses how to receive the gift. The sender never sees the recipient's account details.",
+    year: "2026",
+    status: "Live demo",
+    kind: "Consumer web product · Personal project",
+    role: "Solo — product, 3D interaction, payments, operations",
+    focus: "Delight in the front, reliability in the back",
+    tags: ["Next.js 16", "React 19", "three.js", "React Three Fiber", "payOS / VietQR", "SQLite", "Docker"],
+    image: {
+      src: "/projects/goi-landing.webp",
+      alt: "Gói landing page with a large headline and a 3D orange gift box with a white ribbon",
+      width: 1600,
+      height: 1000,
+    },
+    gallery: [
+      {
+        src: "/projects/goi-landing.webp",
+        alt: "Landing page with the 3D gift box",
+        width: 1600,
+        height: 1000,
+        caption: "Landing page: the gift box is built entirely in code, no downloaded 3D models",
+      },
+      {
+        src: "/projects/goi-occasions.webp",
+        alt: "Occasion picker with themed boxes for birthdays, Tet, Valentine's and graduation",
+        width: 1600,
+        height: 1000,
+        caption: "Every occasion changes the box, the light and what flies out when it opens",
+      },
+      {
+        src: "/projects/goi-open-burst.webp",
+        alt: "Phone screen at the moment the box opens with confetti",
+        width: 554,
+        height: 1200,
+        caption: "Press and hold: the box shakes harder as you hold, then the lid pops",
+      },
+      {
+        src: "/projects/goi-revealed.webp",
+        alt: "Gift card and message revealed after opening",
+        width: 554,
+        height: 1200,
+        caption: "The gift card and message; only now does the recipient choose how to receive it",
+      },
+    ],
+    links: [
+      { label: "Live demo", href: "https://goi-omega.vercel.app", kind: "live" },
+      { label: "Showcase repo", href: "https://github.com/tinhne/goi-showcase", kind: "github" },
+    ],
+    linksNote:
+      "The public demo runs in showcase mode: simulated payment, no stored data, no emails. The production source is private.",
+    overview: [
+      "People want to gift things others actually use every day, like a month of an AI assistant or music. Today that means asking for a bank account (no surprise left) or buying on someone's behalf (you need their email, and many services have no gift cards in Vietnam).",
+      "Gói wraps a digital subscription as a 3D gift box sent by link or code, and keeps the surprise until the moment of opening.",
+    ],
+    problem:
+      "A gift link is shared in chat apps, so the preview must never reveal the gift; payments arrive by bank transfer, sometimes late or with the wrong amount; and the sender must never learn the recipient's private details.",
+    solution:
+      "Random ~131-bit gift links and rate-limited codes, Open Graph images that show only the box, a scheduled-open mode where the server sends nothing revealing before the time, and payOS webhooks verified with HMAC, checked for the exact amount and processed exactly once, with an email outbox that retries on failure.",
+    contributions: [
+      "Built the 3D box in React Three Fiber: textured paper, satin ribbon, glowing inside, bloom, instanced confetti and fireworks, a press-and-hold interaction with synthesized sound and haptics, and a CSS 3D fallback for devices without WebGL.",
+      "Designed occasion themes (birthday, Tet, Valentine's, graduation, Teachers' Day and more), each with its own atmosphere and opening effect.",
+      "Implemented payments with VietQR through payOS: signed webhooks, amount checks, idempotent handling, auto-cancel of stale orders and recording of late payments.",
+      "Built transactional email with Resend behind an outbox, a live sender page that notifies when the box is opened, and an operations console for fulfilment, refunds, search and CSV reconciliation.",
+      "Hardened privacy and security: escaped user content in emails, CSV formula-injection protection, HMAC-signed admin cookies with Origin checks, and a payment gateway that only ever sees the order id.",
+    ],
+    architecture: {
+      layers: [
+        { name: "Experience", nodes: ["Next.js App Router", "React Three Fiber scene", "Occasion themes", "Reduced-motion fallback"] },
+        { name: "Commerce", nodes: ["Gift and order model", "payOS VietQR webhooks", "Scheduled opening"] },
+        { name: "Operations", nodes: ["Email outbox (Resend)", "Ops console", "CSV reconciliation"] },
+        { name: "Data", nodes: ["SQLite with versioned migrations", "Docker + backups"] },
+      ],
+      flows: [
+        "pay by QR → signed webhook → order paid once",
+        "open → notify sender → recipient chooses how to receive",
+      ],
+      notes: [
+        "Showcase mode on Vercel keeps the gift inside the link and stores nothing.",
+        "Pricing model: 8% + 5,000 VND per gift.",
+      ],
+    },
+    stack: [
+      { group: "Web", items: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4"] },
+      { group: "3D & motion", items: ["three.js", "React Three Fiber", "drei", "postprocessing", "Motion", "Lenis"] },
+      { group: "Backend", items: ["SQLite (node:sqlite)", "payOS (VietQR)", "Resend", "Docker"] },
+    ],
+    features: [
+      { title: "Press to open", body: "A 3D box that shakes as you hold, then bursts open with light and confetti." },
+      { title: "Surprise kept", body: "Link previews and scheduled gifts never reveal what is inside." },
+      { title: "Recipient chooses", body: "Gift code, help with sign-up, or cash, picked only after opening." },
+      { title: "Run like a shop", body: "Verified payments, email outbox, ops console, refunds and reconciliation." },
+    ],
+    challenges: [
+      {
+        title: "Bank transfers are messy",
+        problem: "Payments can arrive twice, late, or with the wrong amount, and webhooks can be forged.",
+        approach:
+          "HMAC-SHA256 signature checks, exact-amount matching, idempotent processing, auto-cancel for stale orders and a path for late money.",
+      },
+      {
+        title: "Smooth 3D on cheap phones",
+        problem: "Bloom, confetti and fireworks can drop frames on mid-range Android phones.",
+        approach:
+          "Instanced particles, effects scaled to the device, a CSS 3D fallback without WebGL, and respect for reduced-motion settings.",
+      },
+    ],
+  },
   {
     slug: "retailops-intelligence",
-    index: "01",
+    index: "05",
     title: "RetailOps Intelligence",
     tagline: "An operations inbox for online stores: tested rules find the problems, an AI copilot explains them.",
     summary:
@@ -391,7 +730,7 @@ export const projects: Project[] = [
   },
   {
     slug: "taitho",
-    index: "02",
+    index: "03",
     title: "TaiTho",
     tagline: "The MacBook notch, made useful: music, Claude Code, clipboard, timers and eye breaks, one hover away.",
     summary:
@@ -534,7 +873,7 @@ export const projects: Project[] = [
   },
   {
     slug: "meet-ai",
-    index: "03",
+    index: "06",
     title: "Meet.AI",
     tagline: "Video meetings where an AI agent joins the call, then writes the notes.",
     summary:
@@ -641,7 +980,7 @@ export const projects: Project[] = [
   },
   {
     slug: "book-review",
-    index: "04",
+    index: "07",
     title: "Book Review Platform",
     tagline: "A Spring Boot API with JWT auth, roles and a React client.",
     summary:
@@ -745,7 +1084,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vehicle-telemetry",
-    index: "05",
+    index: "08",
     title: "Vehicle Telemetry System",
     tagline: "10 Hz sensor streaming to an Android Automotive dashboard.",
     summary:
@@ -855,6 +1194,11 @@ export const projects: Project[] = [
   },
 ];
 
+/** Featured projects in display order (by `index`). */
+export const projects: Project[] = [...projectList].sort((a, b) =>
+  a.index.localeCompare(b.index),
+);
+
 export type ArchiveProject = {
   year: string;
   title: string;
@@ -864,6 +1208,30 @@ export type ArchiveProject = {
 };
 
 export const archive: ArchiveProject[] = [
+  {
+    year: "2026",
+    title: "vf-qc — label QC for driving data",
+    description:
+      "Checks 2D boxes, tracks, polygons and LiDAR cuboids against a labelling guideline and the point cloud, scores annotators against a gold set, and accepts or holds a batch with Clopper–Pearson sampling. On a demo with injected errors it caught 24 of 28 in 3D.",
+    stack: ["Python", "NumPy", "SciPy", "CVAT REST", "KITTI / nuScenes"],
+    links: [],
+  },
+  {
+    year: "2026",
+    title: "Win AI — hardened fork of Free Claude Code",
+    description:
+      "A renamed fork of the AGPL-3.0 project Free Claude Code with safer defaults: listens on localhost only, chat bots off unless allow-listed, foreign web origins rejected, remote installers and self-update disabled. Every change is documented per AGPL §5a.",
+    stack: ["Python", "uv", "pytest", "AGPL-3.0"],
+    links: [{ label: "Upstream", href: "https://github.com/Alishahryar1/free-claude-code" }],
+  },
+  {
+    year: "2026",
+    title: "L2 Data Foundation study notebook",
+    description:
+      "A single offline HTML page for a 20-day data-labelling course: summaries, 700+ quiz questions with explanations, flashcards, timed mock exams and spaced repetition. Built from Markdown with checks that block lost content and private data.",
+    stack: ["Python", "HTML", "JavaScript", "Node test runner"],
+    links: [],
+  },
   {
     year: "2025",
     title: "Devhelp — Mezon developer bot",
@@ -971,6 +1339,18 @@ export const aiCapabilities: Capability[] = [
         detail: "Slow model calls run as retryable job steps, never inside a request.",
         evidence: "project",
         refs: ["meet-ai"],
+      },
+      {
+        name: "Data-centric AI",
+        detail: "Ranking unlabeled driving frames by rarity and difficulty, with leakage tests and corrected statistics.",
+        evidence: "project",
+        refs: ["raredrive"],
+      },
+      {
+        name: "Models inside labelling tools",
+        detail: "YOLO, SAM, CLIP and a LiDAR detector served to CVAT as pre-labels, calibrated on a gold set.",
+        evidence: "project",
+        refs: ["cvat-autolabel"],
       },
       {
         name: "Rapid prototyping",
@@ -1086,7 +1466,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "Node.js", refs: ["tomosia", "meet-ai", "devhelp", "clinic"] },
       { name: "Fastify", refs: ["tomosia", "blog-api"] },
       { name: "NestJS", refs: ["devhelp"] },
-      { name: "Python · FastAPI", refs: ["retailops"] },
+      { name: "Python · FastAPI", refs: ["retailops", "raredrive"] },
       { name: "REST APIs", refs: ["retailops", "book-review", "vehicle-telemetry", "tomosia", "clinic"] },
       { name: "tRPC", refs: ["meet-ai", "tomosia"] },
       { name: "WebSocket / STOMP", refs: ["vehicle-telemetry"] },
@@ -1099,8 +1479,9 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: "TypeScript", refs: ["retailops", "meet-ai", "tomosia", "devhelp", "book-review"] },
       { name: "JavaScript", refs: ["margick", "clinic"] },
-      { name: "React", refs: ["book-review", "clinic", "meet-ai"] },
-      { name: "Next.js", refs: ["retailops", "meet-ai", "tomosia"] },
+      { name: "React", refs: ["book-review", "clinic", "meet-ai", "raredrive"] },
+      { name: "Next.js", refs: ["retailops", "meet-ai", "tomosia", "goi"] },
+      { name: "three.js · React Three Fiber", refs: ["goi", "raredrive"] },
       { name: "TanStack Query", refs: ["retailops", "meet-ai", "book-review"] },
       { name: "Tailwind CSS", refs: ["meet-ai", "book-review"] },
       { name: "HTML & CSS", refs: ["margick", "meet-ai"] },
@@ -1116,7 +1497,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "Drizzle ORM", refs: ["meet-ai"] },
       { name: "Spring Data JPA", refs: ["book-review", "vehicle-telemetry"] },
       { name: "Redis", refs: ["blog-api"] },
-      { name: "Docker", refs: ["retailops", "tomosia", "vehicle-telemetry", "book-review"] },
+      { name: "Docker", refs: ["retailops", "tomosia", "vehicle-telemetry", "book-review", "goi"] },
       { name: "Playwright & pytest", refs: ["retailops"] },
       { name: "Git", refs: ["tomosia", "margick"] },
       { name: "Linux & Bash", refs: ["tomosia"] },
@@ -1127,10 +1508,14 @@ export const skillGroups: SkillGroup[] = [
     key: "ai",
     title: "AI & product",
     skills: [
+      { name: "PyTorch", refs: ["raredrive", "cvat-autolabel"] },
+      { name: "Computer vision (YOLO, SAM, CLIP)", refs: ["raredrive", "cvat-autolabel"] },
+      { name: "LiDAR · 3D detection", refs: ["cvat-autolabel", "raredrive"] },
+      { name: "Data labelling & QC (CVAT)", refs: ["cvat-autolabel", "raredrive"] },
       { name: "Gemini API", refs: ["meet-ai", "retailops"] },
       { name: "OpenAI API", refs: ["meet-ai"] },
       { name: "Inngest", refs: ["meet-ai"] },
-      { name: "AI coding agents", refs: ["margick"] },
+      { name: "AI coding agents", refs: ["margick", "taitho"] },
       { name: "Workflow automation", refs: ["meet-ai", "tomosia", "devhelp"] },
     ],
   },

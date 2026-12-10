@@ -1,12 +1,43 @@
-# Trung Tinh — Personal Portfolio
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/banner-light.svg">
+  <img src="docs/readme/banner-dark.svg" alt="trungtinh.site — portfolio of Lê Văn Trung Tính" width="100%">
+</picture>
+
+<br>
+
+[![Live site](https://img.shields.io/badge/live-trungtinh.site-2563eb?style=for-the-badge&logo=vercel&logoColor=white)](https://trungtinh.site)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
+
+</div>
 
 Source code for [trungtinh.site](https://trungtinh.site), the portfolio of Lê Văn Trung Tính, Software Engineer · AI Product Builder. It is a statically generated Next.js site with a home page covering experience, projects, AI work, skills, and achievements, plus a long-form case study page for each featured project.
 
-[![Live site](https://img.shields.io/badge/live-trungtinh.site-5b5bd6?style=flat-square)](https://trungtinh.site)
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)
-
 ![Portfolio home page](docs/screenshots/portfolio.webp)
+
+## Featured case studies
+
+| # | Project | What it shows |
+| --- | --- | --- |
+| 01 | [RareDrive AI](https://trungtinh.site/work/raredrive) | Data engine that mines rare road scenes from unlabeled nuScenes data, with leakage tests and corrected statistics |
+| 02 | [CVAT Auto-Label Gateway](https://trungtinh.site/work/cvat-autolabel) | YOLO, SAM, CLIP and a PyTorch CenterPoint served to CVAT as 2D and LiDAR pre-labels |
+| 03 | [TaiTho](https://trungtinh.site/work/taitho) | Native macOS notch app in SwiftUI and AppKit |
+| 04 | [Gói](https://trungtinh.site/work/goi) | 3D gift-box product with VietQR payments and an ops console |
+| 05 | [RetailOps Intelligence](https://trungtinh.site/work/retailops-intelligence) | B2B operations inbox with deterministic rules and a grounded AI copilot |
+| 06 | [Meet.AI](https://trungtinh.site/work/meet-ai) | AI meeting assistant with a real-time voice agent |
+| 07 | [Book Review Platform](https://trungtinh.site/work/book-review) | Spring Boot API with JWT and role-based access, React client |
+| 08 | [Vehicle Telemetry](https://trungtinh.site/work/vehicle-telemetry) | 10 Hz telemetry over WebSocket to an Android Automotive dashboard |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/divider-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/divider-light.svg">
+  <img src="docs/readme/divider-dark.svg" alt="" width="100%">
+</picture>
 
 ## Key features
 
@@ -82,7 +113,7 @@ No environment variables are required.
 
 ### Editing content
 
-Edit `lib/content.ts`. To add a case study, append an entry to `projects` with a unique `slug` and put its screenshots in `public/projects/`. The page, its Open Graph image, and its sitemap entry are generated automatically.
+Edit `lib/content.ts`. To add a case study, append an entry to `projectList` (the home page orders them by `index`) with a unique `slug` and put its screenshots in `public/projects/`. The page, its Open Graph image, and its sitemap entry are generated automatically.
 
 ## Deployment
 
