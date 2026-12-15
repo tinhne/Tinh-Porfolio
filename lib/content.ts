@@ -909,7 +909,7 @@ const projectList: Project[] = [
         caption: "A compact timer: drag the ruler, press play, or go full screen for focus",
       },
     ],
-    links: [],
+    links: [{ label: "Website", href: "https://taitho-web.vercel.app", kind: "live" }],
     linksNote:
       "The repository is private while the app is in a closed beta with friends; a notarized public download is planned.",
     overview: [
