@@ -18,8 +18,7 @@ export const site = {
   location: "Hanoi, Vietnam",
   coords: "21.03°N 105.85°E",
   timezone: "Asia/Ho_Chi_Minh",
-  // CONFIRM: the latest CV prints levantrungtinh@gmail.com, but the site, the
-  // older CV's mailto link and the git author all use this address.
+  // Confirmed by Tinh on 2026-12-15 (the CV uses the same address).
   email: "levantrungtinh13@gmail.com",
   github: "https://github.com/tinhne",
   linkedin:
@@ -66,7 +65,8 @@ export type RefId =
   | "raredrive"
   | "cvat-autolabel"
   | "goi"
-  | "taitho";
+  | "taitho"
+  | "vdrisafe";
 
 export const refs: Record<RefId, { label: string; href: string }> = {
   retailops: { label: "RetailOps Intelligence", href: "/work/retailops-intelligence" },
@@ -90,6 +90,7 @@ export const refs: Record<RefId, { label: string; href: string }> = {
   "cvat-autolabel": { label: "CVAT Auto-Label", href: "/work/cvat-autolabel" },
   goi: { label: "Gói", href: "/work/goi" },
   taitho: { label: "TaiTho", href: "/work/taitho" },
+  vdrisafe: { label: "VDriSafe", href: "/work/vdrisafe" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -101,7 +102,7 @@ export const about = {
   paragraphs: [
     "I'm Tinh, a software engineer based in Hanoi. I studied Information Technology at Duy Tan University in Da Nang, interned on production backend services at Tomosia, and now work on product engineering at Margick, a startup building a SaaS website builder.",
     "Most of my work sits where backend systems meet the product: APIs, data models, background jobs, and the interface that makes them useful. Lately that includes AI — putting models like Gemini and OpenAI behind real features, and using coding agents to move faster without lowering the bar on review and testing.",
-    "Since November 2026 I've been in VinUni's applied AI program (Level 2, data track), working on data for autonomous driving: mining rare scenes from unlabeled LiDAR and camera data, pre-labelling with detection and segmentation models, and checking label quality with numbers I can defend.",
+    "Since November 2026 I've been in the VinAI Practical Program at VinUni (Level 2, Cohort 5), working on data for autonomous driving: mining rare scenes from unlabeled LiDAR and camera data, pre-labelling with detection and segmentation models, and checking label quality with numbers I can defend.",
   ],
   facts: [
     { label: "Based in", value: "Hanoi, Vietnam · GMT+7" },
@@ -179,15 +180,14 @@ export const experience: Experience[] = [
   {
     company: "Margick",
     url: "https://margick.com",
-    // CONFIRM: exact title and start date.
-    role: "Software Engineer · Product Engineering",
-    period: "Present",
+    // Confirmed by Tinh on 2026-12-15, same as the CV.
+    role: "Software Engineer",
+    period: "Since Oct 2026",
     current: true,
     location: "Vietnam",
     kind: "Startup",
     context:
       "Margick builds a multi-tenant SaaS website builder with AI-assisted site creation, on top of the WordPress / WooCommerce ecosystem.",
-    // CONFIRM: these describe Tinh's own contributions, not the whole product.
     contributions: [
       "Build and maintain website features and templates inside the multi-tenant website builder.",
       "Turn Figma designs into responsive, production-ready pages across desktop, tablet and mobile.",
@@ -272,8 +272,126 @@ export type Project = {
 
 const projectList: Project[] = [
   {
-    slug: "raredrive",
+    slug: "vdrisafe",
     index: "01",
+    // Non-breaking hyphens keep "VN-LiDAR-4D" on one line in the big title.
+    title: "VDriSafe + VN‑LiDAR‑4D",
+    tagline: "An emergency-braking testbed for Vietnamese streets, where every scene is replayed with and without the AI.",
+    summary:
+      "A team capstone in the VinAI Practical Program (team T025, Demo Day December 2026). VDriSafe stages Vietnamese-style near-misses in Unity, predicts collisions from what a simulated LiDAR actually sees, and picks a braking or steering plan on a vehicle-physics model. My part was VN-LiDAR-4D, a validation layer built alongside it: an independent NumPy braking engine and a 32-beam LiDAR simulator, each checked against outside references, plus the test rules, the docs, and the Demo Day video and slides.",
+    year: "2026",
+    status: "Live demo",
+    kind: "Autonomous-driving safety · Team capstone (T025)",
+    role: "Team project — my part: the VN-LiDAR-4D validation layer, test rules, docs, Demo Day video and slides",
+    focus: "Checking simulation against outside data",
+    tags: ["Python", "NumPy", "LiDAR simulation", "Vehicle dynamics", "Unity", "three.js"],
+    image: {
+      src: "/projects/vdrisafe-replay.webp",
+      alt: "VDriSafe replay of a narrow-street scene: without intervention the car collides at 4.56 s; with the model in control it finishes without a collision",
+      width: 1440,
+      height: 900,
+    },
+    gallery: [
+      {
+        src: "/projects/vdrisafe-replay.webp",
+        alt: "Two dashcam views of the same narrow street, with a result panel: collision at 4.56 s without intervention, no collision with the model in control",
+        width: 1440,
+        height: 900,
+        caption: "One held-out test scene, twice: no intervention on the left (collision at 4.56 s), the model in the loop on the right (no collision)",
+      },
+      {
+        src: "/projects/vdrisafe-lidar.webp",
+        alt: "The same scene as simulated LiDAR point clouds with 3D boxes around the cars",
+        width: 1440,
+        height: 900,
+        caption: "The same scene in the simulated LiDAR: only objects with enough points on them reach the model",
+      },
+      {
+        src: "/projects/vdrisafe-decisions.webp",
+        alt: "Decision chain from sensor to Unity command, and a table of how each road user is prioritised",
+        width: 1440,
+        height: 900,
+        caption: "How the car decides: sensor gate, prediction, candidate manoeuvres tried on the physics model, risk score, command back to Unity",
+      },
+      {
+        src: "/projects/vdrisafe-real-lidar.webp",
+        alt: "Table comparing prediction accuracy on simulated LiDAR with real KITTI and nuScenes drives",
+        width: 1440,
+        height: 900,
+        caption: "Sim-to-real check: the predictor replayed on real KITTI and nuScenes drives, next to its simulation scores",
+      },
+    ],
+    links: [{ label: "Live demo", href: "https://demo.vdrisafe.workers.dev/", kind: "live" }],
+    linksNote:
+      "The team repository is private. Every number here is measured in simulation; VDriSafe is not a driving system and makes no claim about real roads.",
+    overview: [
+      "The dangerous moments of Vietnamese traffic, a motorbike cutting across, a pedestrian stepping out behind a truck, a car shooting out of a narrow lane, happen every day but are almost absent from public driving datasets, and real crashes cannot be staged to teach a model.",
+      "The team built them in simulation instead: 49 scenario families on 21 maps, including an OpenStreetMap map of Hanoi and narrow lanes. Every 0.1 s the loop goes scene → Unity with a 64-beam LiDAR → collision prediction → three warning levels → a planner that tries braking and steering options on a vehicle model → commands back to Unity, so each scene can be replayed with and without the AI.",
+      "Team result, in simulation: collision-prediction AUROC 0.850 on the held-out test set (21 episodes) and 0.918 on unseen maps, against 0.730 and 0.791 for the time-to-collision (TTC) baseline.",
+    ],
+    problem:
+      "Every VDriSafe number comes from simulation, so the first question a judge asks is how close the simulated physics and sensors are to reality. Answering it needs reference pieces that are checked against outside data on their own.",
+    solution:
+      "VN-LiDAR-4D is a validation layer built in parallel with VDriSafe: a NumPy braking engine and a 32-beam LiDAR simulator, each with self-checks against closed-form physics and published measurements, and test rules written down before the runs. It is not wired into VDriSafe's code yet; connecting the two is the next step.",
+    contributions: [
+      "Built the layer's vehicle physics in NumPy, with Pacejka tyres and ABS: 25/25 self-checks pass against closed-form results and published braking measurements (SAE, NHTSA).",
+      "Built a 32-beam LiDAR simulator for the same layer, passing 13/13 self-checks.",
+      "Wrote the layer's test rules, with pass/fail thresholds written down before each run.",
+      "Wrote the project docs and produced the Demo Day video and slides.",
+    ],
+    architecture: {
+      layers: [
+        { name: "Scenarios", nodes: ["49 Vietnamese scenario families", "21 maps, incl. Hanoi from OpenStreetMap", "Weather, density, speed and timing varied per run"] },
+        { name: "Simulation (team)", nodes: ["Unity 6", "64-beam LiDAR, 10 Hz", "Vehicle dynamics: Pacejka tyres, ABS, ESC"] },
+        { name: "Predict & act (team)", nodes: ["Only objects the LiDAR sees", "Transformer collision predictor", "Three warning levels", "Candidate manoeuvres scored on a vehicle model"] },
+        { name: "Validation (my part, alongside)", nodes: ["NumPy braking engine · 25/25", "32-beam LiDAR simulator · 13/13", "Test rules written before each run", "Not wired into VDriSafe yet"] },
+      ],
+      flows: [
+        "closed loop every 0.1 s, Unity and Python in lockstep",
+        "same scene replayed with and without the AI",
+        "validation layer runs alongside; not wired in yet",
+      ],
+      notes: [
+        "All prediction and avoidance numbers are measured in simulation and labelled as such.",
+        "The public demo plays back packaged runs; it does not compute live.",
+      ],
+    },
+    stack: [
+      { group: "Validation (mine)", items: ["Python", "NumPy", "Pacejka tyre model", "32-beam LiDAR model"] },
+      { group: "Simulation", items: ["Unity 6", "Blender", "OpenStreetMap"] },
+      { group: "Models", items: ["Transformer predictor", "TTC baseline"] },
+      { group: "Demo", items: ["three.js", "Cloudflare Workers"] },
+    ],
+    features: [
+      { title: "Side-by-side replay", body: "Each scene twice on one timeline: no intervention on the left, the model in control on the right." },
+      { title: "Dashcam, 360° and LiDAR", body: "Switch views, jump to the first warning, slow playback down to 0.5×." },
+      { title: "Why this manoeuvre", body: "A page that shows each candidate manoeuvre and what its cost is made of." },
+      { title: "Only what the sensor sees", body: "Hidden objects never reach the model, and can be shown on demand." },
+      { title: "Real LiDAR check", body: "The predictor replayed on real KITTI and nuScenes drives, next to its simulation scores." },
+      { title: "Limits stated", body: "Simulation-only numbers, held-out maps, thresholds chosen on validation data." },
+    ],
+    challenges: [
+      {
+        title: "A yardstick has to be right first",
+        problem: "An independent braking engine is only useful as a reference if its own numbers match outside data.",
+        approach:
+          "Checked the NumPy engine against closed-form stopping distances and published SAE and NHTSA braking measurements: 25/25 checks pass.",
+      },
+      {
+        title: "A sensor model you can test",
+        problem: "A LiDAR simulator is easy to get subtly wrong, and a wrong one makes every comparison built on it meaningless.",
+        approach: "Gave the 32-beam simulator its own test suite; all 13 checks pass.",
+      },
+      {
+        title: "Rules before results",
+        problem: "With small test sets it is tempting to move the goalposts after seeing the numbers.",
+        approach: "Wrote the test rules and thresholds down before each run, so a weak result is reported as weak.",
+      },
+    ],
+  },
+  {
+    slug: "raredrive",
+    index: "02",
     title: "RareDrive AI",
     tagline: "A data engine that finds the rare road scenes worth labelling, explains why, and drafts the labels.",
     summary:
@@ -395,7 +513,7 @@ const projectList: Project[] = [
   },
   {
     slug: "cvat-autolabel",
-    index: "02",
+    index: "03",
     title: "CVAT Auto-Label Gateway",
     tagline: "Gives a local CVAT server real AI models, 2D and LiDAR, without the serverless stack it normally needs.",
     summary:
@@ -491,7 +609,7 @@ const projectList: Project[] = [
   },
   {
     slug: "goi",
-    index: "04",
+    index: "05",
     title: "Gói",
     tagline: "Gift a month of ChatGPT, Spotify or Canva with a link that opens like a 3D gift box.",
     summary:
@@ -603,7 +721,7 @@ const projectList: Project[] = [
   },
   {
     slug: "retailops-intelligence",
-    index: "05",
+    index: "06",
     title: "RetailOps Intelligence",
     tagline: "An operations inbox for online stores: tested rules find the problems, an AI copilot explains them.",
     summary:
@@ -730,7 +848,7 @@ const projectList: Project[] = [
   },
   {
     slug: "taitho",
-    index: "03",
+    index: "04",
     title: "TaiTho",
     tagline: "The MacBook notch, made useful: music, Claude Code, clipboard, timers and eye breaks, one hover away.",
     summary:
@@ -873,7 +991,7 @@ const projectList: Project[] = [
   },
   {
     slug: "meet-ai",
-    index: "06",
+    index: "07",
     title: "Meet.AI",
     tagline: "Video meetings where an AI agent joins the call, then writes the notes.",
     summary:
@@ -980,7 +1098,7 @@ const projectList: Project[] = [
   },
   {
     slug: "book-review",
-    index: "07",
+    index: "08",
     title: "Book Review Platform",
     tagline: "A Spring Boot API with JWT auth, roles and a React client.",
     summary:
@@ -1084,7 +1202,7 @@ const projectList: Project[] = [
   },
   {
     slug: "vehicle-telemetry",
-    index: "08",
+    index: "09",
     title: "Vehicle Telemetry System",
     tagline: "10 Hz sensor streaming to an Android Automotive dashboard.",
     summary:
@@ -1210,19 +1328,11 @@ export type ArchiveProject = {
 export const archive: ArchiveProject[] = [
   {
     year: "2026",
-    title: "vf-qc — label QC for driving data",
+    title: "labelgate — label QC and acceptance for driving data",
     description:
-      "Checks 2D boxes, tracks, polygons and LiDAR cuboids against a labelling guideline and the point cloud, scores annotators against a gold set, and accepts or holds a batch with Clopper–Pearson sampling. On a demo with injected errors it caught 24 of 28 in 3D.",
-    stack: ["Python", "NumPy", "SciPy", "CVAT REST", "KITTI / nuScenes"],
+      "Rule checks for 2D labels and LiDAR cuboids (geometry, point-cloud fit, track jumps, ID switches), gold-set scoring (precision, recall, F1, IDF1) and acceptance sampling that ends in RELEASE, HOLD or REWORK with an evidence file. Reads CVAT, COCO, YOLO, KITTI, nuScenes and OpenLABEL. Pre-release; the code is not public yet.",
+    stack: ["Python", "NumPy", "CVAT", "COCO · YOLO · KITTI · nuScenes"],
     links: [],
-  },
-  {
-    year: "2026",
-    title: "Win AI — hardened fork of Free Claude Code",
-    description:
-      "A renamed fork of the AGPL-3.0 project Free Claude Code with safer defaults: listens on localhost only, chat bots off unless allow-listed, foreign web origins rejected, remote installers and self-update disabled. Every change is documented per AGPL §5a.",
-    stack: ["Python", "uv", "pytest", "AGPL-3.0"],
-    links: [{ label: "Upstream", href: "https://github.com/Alishahryar1/free-claude-code" }],
   },
   {
     year: "2026",
@@ -1369,13 +1479,11 @@ export const aiCapabilities: Capability[] = [
         name: "Debugging with agents",
         detail: "Reproduce first, then let the agent trace and propose — I confirm the root cause.",
         evidence: "work",
-        refs: ["margick"],
       },
       {
         name: "Docs & test scaffolding",
         detail: "Agents draft documentation and test skeletons; I decide what's worth asserting.",
         evidence: "work",
-        refs: ["margick"],
       },
       {
         name: "Multi-agent workflows",
@@ -1511,11 +1619,12 @@ export const skillGroups: SkillGroup[] = [
       { name: "PyTorch", refs: ["raredrive", "cvat-autolabel"] },
       { name: "Computer vision (YOLO, SAM, CLIP)", refs: ["raredrive", "cvat-autolabel"] },
       { name: "LiDAR · 3D detection", refs: ["cvat-autolabel", "raredrive"] },
+      { name: "LiDAR & vehicle-physics simulation", refs: ["vdrisafe"] },
       { name: "Data labelling & QC (CVAT)", refs: ["cvat-autolabel", "raredrive"] },
       { name: "Gemini API", refs: ["meet-ai", "retailops"] },
       { name: "OpenAI API", refs: ["meet-ai"] },
       { name: "Inngest", refs: ["meet-ai"] },
-      { name: "AI coding agents", refs: ["margick", "taitho"] },
+      { name: "AI coding agents", refs: ["taitho"] },
       { name: "Workflow automation", refs: ["meet-ai", "tomosia", "devhelp"] },
     ],
   },
