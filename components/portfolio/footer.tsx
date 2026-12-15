@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="border-t border-rule">
       <div className="container-x label flex flex-col gap-4 py-8 text-ink-4 lg:flex-row lg:items-center lg:justify-between">
         <p>
-          © {new Date().getFullYear()} {site.name}
+          © {new Date().getFullYear()} {site.name} · <span lang="vi">{site.nameVi}</span>
         </p>
         <p className="normal-case tracking-normal text-ink-3">
           Designed &amp; engineered in {site.city} · Next.js, Tailwind CSS, Framer Motion

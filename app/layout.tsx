@@ -21,8 +21,7 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const description =
-  "Le Van Trung Tinh (Trung Tinh) is a software engineer in Hanoi, Vietnam, building full-stack applications and AI-powered products with TypeScript, Java, Spring Boot, Next.js and PostgreSQL.";
+const description = `${site.name} (${site.nameVi}), a software engineer in Hanoi building backend systems, AI products and data tools for autonomous driving.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -34,12 +33,17 @@ export const metadata: Metadata = {
   applicationName: "Trung Tinh — Portfolio",
   keywords: [
     "Le Van Trung Tinh",
+    site.nameVi,
     "Trung Tinh",
+    "Trung Tính",
     "trungtinh",
     "Software Engineer Vietnam",
     "Full-stack Developer",
     "Backend Developer",
     "AI Product Engineer",
+    "AI data tooling",
+    "Autonomous driving data",
+    "LiDAR",
     "Next.js",
     "TypeScript",
     "Java Spring Boot",
@@ -52,7 +56,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${site.name} — Software Engineer · AI Product Builder`,
     description:
-      "Full-stack applications and AI-powered products — case studies, architecture and the engineering behind them.",
+      "Case studies with architecture, trade-offs and live demos: data tools for autonomous driving, AI products and backend systems.",
     url: site.url,
     siteName: "Trung Tinh",
     locale: "en_US",
@@ -81,19 +85,24 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
-  alternateName: site.shortName,
+  alternateName: [site.shortName, site.nameVi],
   url: site.url,
   jobTitle: "Software Engineer",
   description,
   address: { "@type": "PostalAddress", addressLocality: "Hanoi", addressCountry: "VN" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "Duy Tan University" },
   knowsAbout: [
-    "Full-stack development",
     "Backend development",
     "AI application development",
+    "Data tooling for autonomous driving",
+    "LiDAR point clouds",
+    "Computer vision",
+    "Data labelling and quality control",
     "TypeScript",
+    "Python",
     "Java",
     "Spring Boot",
+    "FastAPI",
     "Next.js",
     "PostgreSQL",
   ],

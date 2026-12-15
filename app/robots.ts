@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { site } from '@/lib/content'
  
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
     },
-    sitemap: 'https://trungtinh.site/sitemap.xml',
+    sitemap: `${site.url}/sitemap.xml`,
     
   }
 }

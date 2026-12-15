@@ -9,11 +9,15 @@
 export const site = {
   name: "Le Van Trung Tinh",
   shortName: "Trung Tinh",
+  /** The name with Vietnamese diacritics, as on GitHub and in Vietnamese search. */
+  nameVi: "Lê Văn Trung Tính",
   role: "Software Engineer",
   title: "Software Engineer · AI Product Builder",
   statement:
     "Building full-stack applications, AI-powered products, and practical software solutions.",
-  url: "https://trungtinh.site",
+  // The domain serves from www (the bare domain redirects here), so every
+  // canonical, sitemap and Open Graph URL uses it too.
+  url: "https://www.trungtinh.site",
   city: "Hanoi",
   location: "Hanoi, Vietnam",
   coords: "21.03°N 105.85°E",

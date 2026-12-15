@@ -18,18 +18,21 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
+const plain = (s: string) => s.replace(/\u2011/g, "-");
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
   if (!project) return {};
-  const title = `${project.title} — Case study`;
+  // Plain hyphens in metadata: the display title may use non-breaking ones.
+  const title = `${plain(project.title)} — Case study`;
   return {
     title,
-    description: project.summary,
+    description: project.tagline,
     alternates: { canonical: `/work/${project.slug}` },
     openGraph: {
       title: `${title} · ${site.name}`,
-      description: project.summary,
+      description: project.tagline,
       url: `${site.url}/work/${project.slug}`,
       type: "article",
     },
@@ -82,8 +85,9 @@ export default async function CaseStudyPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
-    name: project.title,
+    name: plain(project.title),
     description: project.summary,
+    url: `${site.url}/work/${project.slug}`,
     author: { "@type": "Person", name: site.name, url: site.url },
     codeRepository: project.links.find((l) => l.kind === "github")?.href,
     programmingLanguage: project.tags,
