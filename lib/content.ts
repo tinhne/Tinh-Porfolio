@@ -206,6 +206,8 @@ export const experience: Experience[] = [
     period: "Mar 2025 — Oct 2025",
     location: "Da Nang",
     kind: "Internship",
+    // CONFIRM: "Six months" vs the period Mar–Oct 2025 (about 7 months).
+    // Tinh to pick the number (or drop it); not changed here.
     context:
       "Six months on a product team building backend services that ran in production.",
     contributions: [
@@ -789,7 +791,7 @@ const projectList: Project[] = [
       "Built an append-only inventory ledger with reservations, available = on hand − reserved, and stock counts applied as of the time they were taken so a late import cannot double-count shipments.",
       "Implemented the exception engine: nine pure rules, deduplication, auto-resolve, supersede, verification of manual fixes and a per-store lock for scheduled, manual and import-triggered evaluations.",
       "Built the CSV import pipeline: validation with issue codes, a preview of expected changes, strict or valid-rows-only apply in one transaction, idempotency and a formula-safe issues export.",
-      "Built the Next.js app (overview, exception inbox and investigation, orders, inventory, imports, copilot, admin) and an AI copilot with a deterministic fallback, so it works without an LLM key; free-tier Gemini or any OpenAI-compatible model can be plugged in.",
+      "Built the Next.js app (overview, exception inbox and investigation, orders, inventory, imports, copilot, admin) and an AI copilot with a deterministic fallback, so it works without an LLM key; free-tier Gemini or any OpenAI-compatible model can be plugged in, but live model calls are not verified yet: the copilot evals ran on the deterministic provider.",
       "Covered it with 887 backend tests against real PostgreSQL, 268 component tests, and a Playwright suite (the 12-step operations journey, a 375 px pass and axe WCAG 2.1 AA scans) that runs in GitHub Actions against the Docker Compose stack.",
     ],
     architecture: {
@@ -1003,7 +1005,9 @@ const projectList: Project[] = [
     year: "2025",
     status: "Live demo",
     kind: "Full-stack SaaS · Personal project",
-    // CONFIRM: if the build started from a course or template, say so here.
+    // CONFIRM (TODO for Tinh): the meetai README says the base was built by
+    // working through a chapter-based Next.js SaaS course (commits 01–28) and
+    // then extended. Choose the wording for that here; nothing is invented.
     role: "Solo developer — design, full stack, deployment",
     focus: "Event-driven AI processing",
     tags: ["Next.js", "TypeScript", "tRPC", "Drizzle", "Inngest", "Gemini", "OpenAI"],
@@ -1028,26 +1032,26 @@ const projectList: Project[] = [
     ],
     overview: [
       "Meet.AI lets a user define AI agents with their own instructions, schedule meetings, and run video calls in which the agent takes part as a participant.",
-      "When the call ends, the recording and transcript are processed in the background into a markdown summary with timestamped notes. Afterwards the user can keep chatting with the agent, which answers with the meeting summary as context.",
+      "When the call ends, the recording and transcript are processed in the background into a markdown summary with timestamped notes. Afterwards the user can ask the meeting questions: Ask AI streams an answer built from the summary, the transcript and the agent's instructions.",
     ],
     problem:
       "Meeting notes are tedious and inconsistent, and context disappears once the call ends. Building a fix means coordinating real-time video, slow and bursty AI work, and paid tiers — without making the app feel slow.",
     solution:
       "Treat each call as a stream of events. Stream webhooks drive the meeting lifecycle, heavy AI work runs as retryable Inngest steps outside the request path, and every result lands back in Postgres where typed tRPC procedures serve it to the UI.",
     contributions: [
-      "Modelled users, agents and meetings in a Drizzle schema on Neon Postgres, with typed tRPC routers per module (agents, meetings, premium).",
+      "Modelled users, agents and meetings in a Drizzle schema on Neon Postgres, with typed tRPC routers per module (agents, meetings, billing).",
       "Wired Stream webhooks into the meeting lifecycle: session start connects the agent through OpenAI Realtime; session end, transcription-ready and recording-ready events update the meeting.",
-      "Built the Inngest pipeline that fetches the transcript, resolves each speaker to a user or an agent, and summarizes it with Gemini 2.5 Flash through Inngest Agent Kit.",
-      "Implemented post-meeting chat: new messages trigger a background job that answers using the agent's instructions plus the stored summary.",
-      "Set up Better Auth (email/password, Google, GitHub) and Polar subscriptions with free-tier limits of three agents and three meetings.",
+      "Built the Inngest pipeline that fetches the transcript, resolves each speaker to a user or an agent, and summarizes it with Gemini Flash through the @google/genai SDK.",
+      "Implemented Ask AI after the meeting: a streaming route that answers with Gemini from the stored summary, the transcript and the agent's instructions.",
+      "Set up Better Auth (email/password, Google, GitHub) and Polar subscriptions; the Free plan allows one agent, plus five meetings, 60 minutes of recording and 10 minutes of AI voice a month.",
       "Deployed on Vercel.",
     ],
     architecture: {
       layers: [
-        { name: "Client", nodes: ["Next.js 16 App Router", "TanStack Query", "Stream Video & Chat SDK"] },
-        { name: "API", nodes: ["tRPC routers", "Better Auth routes", "Webhook handler"] },
-        { name: "Async", nodes: ["Inngest: meetings/processing", "Inngest: chat/message.new"] },
-        { name: "AI", nodes: ["Gemini 2.5 Flash · summaries", "OpenAI Realtime · in-call agent"] },
+        { name: "Client", nodes: ["Next.js 15 App Router", "TanStack Query", "Stream Video SDK"] },
+        { name: "API", nodes: ["tRPC routers", "Better Auth routes", "Webhook handler", "Ask AI streaming route"] },
+        { name: "Async", nodes: ["Inngest: meetings/processing"] },
+        { name: "AI", nodes: ["Gemini Flash · summaries, Ask AI", "OpenAI Realtime · in-call voice only"] },
         { name: "Data & services", nodes: ["Neon Postgres + Drizzle", "Polar billing", "Stream"] },
       ],
       flows: [
@@ -1057,24 +1061,24 @@ const projectList: Project[] = [
         "results persisted",
       ],
       notes: [
-        "Nothing slow happens inside a request: webhooks only record state and emit events.",
-        "Each Inngest step (fetch → parse → add speakers → summarize → save) retries independently.",
+        "Meeting processing never runs inside a request: webhooks only record state and emit events.",
+        "Each Inngest step (parse transcript and speakers → summarize → complete → notify) retries independently.",
       ],
     },
     stack: [
-      { group: "Frontend", items: ["Next.js 16", "React", "TypeScript", "Tailwind CSS 4", "Radix UI", "nuqs"] },
+      { group: "Frontend", items: ["Next.js 15.5", "React", "TypeScript", "Tailwind CSS 4", "Radix UI", "nuqs"] },
       { group: "API & auth", items: ["tRPC", "TanStack Query", "Zod", "Better Auth"] },
       { group: "Data", items: ["Neon (serverless Postgres)", "Drizzle ORM"] },
-      { group: "AI & jobs", items: ["Gemini 2.5 Flash", "OpenAI Realtime (via Stream)", "Inngest + Agent Kit"] },
-      { group: "Platform", items: ["Stream Video & Chat", "Polar", "Vercel"] },
+      { group: "AI & jobs", items: ["Gemini Flash (@google/genai)", "OpenAI Realtime (via Stream, voice only)", "Inngest"] },
+      { group: "Platform", items: ["Stream Video", "Polar", "Vercel"] },
     ],
     features: [
       { title: "Custom agents", body: "Create agents with their own instructions and generated avatars." },
       { title: "AI in the call", body: "The agent joins the video call as a participant through OpenAI Realtime." },
       { title: "Automatic summaries", body: "Transcripts become markdown overviews with timestamped notes." },
       { title: "Recording & transcript", body: "Each meeting keeps its recording and a searchable transcript." },
-      { title: "Ask the meeting", body: "Chat with the agent afterwards; it answers from the meeting summary." },
-      { title: "Plans & limits", body: "Free tier capped at three agents and three meetings; upgrades via Polar." },
+      { title: "Ask the meeting", body: "Ask AI after the call; the answer streams in, built from the summary and the transcript." },
+      { title: "Plans & limits", body: "Free plan: one agent, plus five meetings, 60 minutes of recording and 10 minutes of AI voice a month; upgrades via Polar." },
     ],
     challenges: [
       {
@@ -1106,7 +1110,7 @@ const projectList: Project[] = [
     title: "Book Review Platform",
     tagline: "A Spring Boot API with JWT auth, roles and a React client.",
     summary:
-      "Readers browse and search a catalogue, write reviews and like others'; admins manage books, categories, users and reviews. Backend-first, with a typed React client.",
+      "Readers browse and search a catalogue, write reviews and like others'; admins manage books and categories through the API. Backend-first, with a typed React client.",
     year: "2026",
     status: "Live demo",
     kind: "Full-stack web app · Personal project",
@@ -1134,7 +1138,7 @@ const projectList: Project[] = [
       { label: "Live demo", href: "https://book-review-frontend-eta.vercel.app/", kind: "live" },
     ],
     overview: [
-      "A book catalogue with categories, search and reviews. Anyone can browse; signed-in readers write, edit and like reviews; admins manage the catalogue and moderate content from a dashboard.",
+      "A book catalogue with categories, search and reviews. Anyone can browse; signed-in readers write, edit and like reviews; admins manage the catalogue's books and categories through admin-only API endpoints.",
       "The Spring Boot API owns every business rule. The React client stays thin: it renders, caches with TanStack Query and sends a bearer token.",
     ],
     problem:
@@ -1179,7 +1183,6 @@ const projectList: Project[] = [
       { title: "Role-based access", body: "USER and ADMIN roles, with admin-only management endpoints." },
       { title: "Search & filter", body: "Server-side pagination, text search and category filtering." },
       { title: "Reviews & likes", body: "Write, edit and like reviews, with ownership checks on edits." },
-      { title: "Admin dashboard", body: "Stats plus management of books, categories, users and reviews." },
       { title: "Seed & health", body: "Data seeder for local runs and a health endpoint for deployment." },
     ],
     challenges: [
@@ -1210,7 +1213,7 @@ const projectList: Project[] = [
     title: "Vehicle Telemetry System",
     tagline: "10 Hz sensor streaming to an Android Automotive dashboard.",
     summary:
-      "A Spring Boot backend streams simulated vehicle telemetry over WebSocket to an Android Automotive app, raises threshold warnings, and stores history for a REST API.",
+      "A Java Spring Boot backend simulates one vehicle's sensors (SensorSimulatorService), streams the readings over WebSocket to a Kotlin Android Automotive app, raises threshold warnings, and stores readings in PostgreSQL behind a REST API.",
     year: "2026",
     status: "Source available",
     kind: "Backend + Android Automotive · Personal project",
@@ -1245,19 +1248,19 @@ const projectList: Project[] = [
     linksNote:
       "No public demo — the client runs on an Android Automotive emulator. Setup steps are in the repository README.",
     overview: [
-      "A telemetry pipeline built the way an in-car system would need it: a backend that produces sensor readings ten times a second, evaluates warnings, persists history, and an Android Automotive app that renders it live.",
-      "The whole backend starts with one docker compose command; the Android app connects from the emulator and shows gauges, warnings and history.",
+      "A telemetry pipeline built the way an in-car system would need it: a backend that simulates one vehicle's sensor readings ten times a second, evaluates warnings, persists them, and an Android Automotive app that renders the stream live. The data is simulated; there is no real vehicle.",
+      "The whole backend starts with one docker compose command; the Android app connects from the emulator and shows live gauges and warnings.",
     ],
     problem:
       "Broadcasting at 10 Hz is easy; writing every frame to the database is not — that's 864,000 rows per vehicle per day. Warnings that flicker around a threshold can flood the client, and in-car connectivity is unreliable.",
     solution:
       "Decouple the live stream from storage: every tick is broadcast over STOMP, but only every tenth is persisted, asynchronously, on a bounded thread pool. Warnings have a cooldown, and the Android client reconnects with exponential backoff.",
     contributions: [
-      "Built the Spring Boot backend: scheduled sensor simulator, STOMP broker topics for telemetry and warnings, and REST endpoints for history, latest and stats.",
+      "Built the Java 21 Spring Boot backend: a scheduled sensor simulator for one vehicle (SensorSimulatorService), STOMP broker topics for telemetry and warnings, and REST endpoints for history, latest and stats.",
       "Throttled persistence to 1 Hz with @Async on a ThreadPoolTaskExecutor (4–8 threads, queue of 500) so database I/O never blocks the tick.",
       "Wrote a warning engine with configurable thresholds for speed, RPM, fuel, engine temperature, battery voltage and tire pressure, plus a 10-second cooldown per warning type.",
       "Indexed (vehicle_id, recorded_at DESC) for fast history queries and added retention cleanup.",
-      "Built the Android Automotive client in Kotlin: foreground service, OkHttp WebSocket with backoff and jitter, Room cache, Hilt, MVVM and a Jetpack Compose dashboard.",
+      "Built the Android Automotive client in Kotlin: foreground service, OkHttp WebSocket with backoff and jitter, Hilt, MVVM and a Jetpack Compose dashboard.",
       "Containerized backend and Postgres with Docker Compose; health checks through Spring Boot Actuator.",
     ],
     architecture: {
@@ -1266,13 +1269,13 @@ const projectList: Project[] = [
         { name: "Transport", nodes: ["STOMP broker", "/topic/telemetry", "/topic/warnings"] },
         { name: "Persistence", nodes: ["@Async · ThreadPoolTaskExecutor", "Spring Data JPA", "PostgreSQL 15"] },
         { name: "API & ops", nodes: ["REST /api/telemetry", "Actuator health", "Docker Compose"] },
-        { name: "Client", nodes: ["AAOS foreground service", "OkHttp WebSocket", "Room · Compose UI"] },
+        { name: "Client", nodes: ["AAOS foreground service", "OkHttp WebSocket", "Compose UI"] },
       ],
       flows: [
         "every tick (10 Hz)",
         "every 10th tick (1 Hz), async",
         "history, latest, stats",
-        "live frames + REST history",
+        "live frames over STOMP",
       ],
       notes: [
         "Scheduling uses fixedDelay, not fixedRate, so a slow tick can't create a backlog.",
@@ -1282,14 +1285,14 @@ const projectList: Project[] = [
     stack: [
       { group: "Backend", items: ["Java 21", "Spring Boot 3.3", "Spring WebSocket (STOMP)", "Spring Data JPA", "Spring Security", "Actuator"] },
       { group: "Data & infra", items: ["PostgreSQL 15", "Gradle", "Docker Compose"] },
-      { group: "Android", items: ["Kotlin", "Jetpack Compose", "Hilt", "Room", "OkHttp", "Android Automotive OS"] },
-      { group: "Testing", items: ["JUnit (WarningService)", "ViewModel unit tests", "Postman collection"] },
+      { group: "Android", items: ["Kotlin", "Jetpack Compose", "Hilt", "OkHttp", "Android Automotive OS"] },
+      { group: "Testing", items: ["JUnit (WarningService)", "ViewModel unit tests"] },
     ],
     features: [
       { title: "10 Hz live stream", body: "Speed, RPM, fuel, temperature, battery and tire data over STOMP." },
       { title: "Threshold warnings", body: "Configurable limits with WARNING and CRITICAL severities." },
       { title: "Storm protection", body: "Per-type cooldown stops the same warning re-firing for 10 seconds." },
-      { title: "History API", body: "Paginated history, latest reading and aggregate stats over REST." },
+      { title: "History API", body: "Backend endpoints for paginated history, the latest reading and aggregate stats (the app itself shows the live stream only)." },
       { title: "Resilient client", body: "Exponential backoff with jitter, from 2 s up to a 60 s cap." },
       { title: "One-command setup", body: "Backend and Postgres start with docker compose up." },
     ],
@@ -1350,8 +1353,8 @@ export const archive: ArchiveProject[] = [
     year: "2025",
     title: "Devhelp — Mezon developer bot",
     description:
-      "Bot for saving commands, logging bugs by severity and linking fixes, with full-text search and soft delete. Built for the Mezon Bot Challenge.",
-    stack: ["NestJS", "TypeScript", "SQLite", "Mezon SDK"],
+      "Bot for saving commands, logging bugs by severity and linking fixes, with case-insensitive keyword search and soft delete. Built for the Mezon Bot Challenge.",
+    stack: ["NestJS", "TypeScript", "PostgreSQL", "TypeORM", "Mezon SDK"],
     links: [
       { label: "GitHub", href: "https://github.com/tinhne/Devhelp-mezon" },
       {
@@ -1364,15 +1367,16 @@ export const archive: ArchiveProject[] = [
     year: "2025",
     title: "Medical diagnosis chatbot",
     description:
-      "Capstone: symptom-to-diagnosis engine combining XGBoost with association rules, trained on cleaned data mapped from the Disease Ontology, behind Spring Boot auth.",
-    stack: ["Python", "XGBoost", "Apriori", "Pandas", "Spring Boot"],
+      "Team capstone: a symptom chatbot whose FastAPI service ranks likely diseases with an XGBoost model, behind a Spring Boot API with JWT auth, and hands unconfident cases to a doctor. An academic prototype: the model is trained on synthetic data (50,000 generated records, 43 diseases) and has no published evaluation.",
+    stack: ["Python", "XGBoost", "Pandas", "FastAPI", "Spring Boot"],
     links: [{ label: "GitHub", href: "https://github.com/tinhne/capstons2" }],
   },
   {
     year: "2025",
     title: "Blog API",
-    description: "Blog backend with JWT auth and Redis caching, structured with Clean Architecture.",
-    stack: ["Node.js", "Fastify", "TypeScript", "Redis"],
+    description:
+      "Blog backend with JWT access and refresh tokens and a draft-to-publish post workflow, split per module into route → controller → service layers.",
+    stack: ["Node.js", "Fastify", "TypeScript", "Prisma", "PostgreSQL"],
     links: [{ label: "GitHub", href: "https://github.com/tinhne/blogFinalProject" }],
   },
   {
@@ -1438,7 +1442,7 @@ export const aiCapabilities: Capability[] = [
     items: [
       {
         name: "Gemini API",
-        detail: "Gemini 2.5 Flash generates structured meeting summaries via Inngest Agent Kit.",
+        detail: "Gemini Flash (@google/genai) writes structured meeting summaries in an Inngest job and streams Ask AI answers.",
         evidence: "project",
         refs: ["meet-ai"],
       },
@@ -1450,7 +1454,7 @@ export const aiCapabilities: Capability[] = [
       },
       {
         name: "Background AI pipelines",
-        detail: "Slow model calls run as retryable job steps, never inside a request.",
+        detail: "Meeting processing runs as retryable job steps, outside the request path.",
         evidence: "project",
         refs: ["meet-ai"],
       },
@@ -1521,7 +1525,7 @@ export const aiCapabilities: Capability[] = [
       },
       {
         name: "Data processing",
-        detail: "Crawling, cleaning and mapping source data into a usable training set.",
+        detail: "Generating a synthetic dataset, then cleaning it and building features for model training.",
         evidence: "project",
         refs: ["medical-chatbot"],
       },
@@ -1608,7 +1612,6 @@ export const skillGroups: SkillGroup[] = [
       { name: "SQL", refs: ["book-review", "vehicle-telemetry"] },
       { name: "Drizzle ORM", refs: ["meet-ai"] },
       { name: "Spring Data JPA", refs: ["book-review", "vehicle-telemetry"] },
-      { name: "Redis", refs: ["blog-api"] },
       { name: "Docker", refs: ["retailops", "tomosia", "vehicle-telemetry", "book-review", "goi"] },
       { name: "Playwright & pytest", refs: ["retailops"] },
       { name: "Git", refs: ["tomosia", "margick"] },
@@ -1674,6 +1677,10 @@ export const achievements: Achievement[] = [
     org: "Mezon",
     kind: "Competition",
     result: "Contestant · HelpDev Bot",
+    // CONFIRM: the DevHelp commits in tinhne/Devhelp-mezon and
+    // tinhne/mezon-bot-helpdev are dated June 2025 (the April–May commits in
+    // mezon-bot-helpdev are the upstream template's). Tinh to confirm the
+    // challenge dates; not changed here.
     date: "Mar — Apr 2025",
     link: {
       label: "Demo",
@@ -1682,8 +1689,8 @@ export const achievements: Achievement[] = [
     confirmed: true,
   },
   {
-    title: "Cybersecurity Fundamentals",
-    org: "AUGEST",
+    title: "Cyber Security Fundamentals",
+    org: "AGEST Vietnam × Duy Tan University",
     kind: "Certificate",
     result: "Completed",
     date: "Sep 2024",

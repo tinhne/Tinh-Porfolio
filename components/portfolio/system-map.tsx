@@ -32,7 +32,7 @@ const nodes: MapNode[] = [
   { id: "interface", label: "Interface", short: "Next.js", tech: "Next.js · React · Jetpack Compose", x: 16, y: 150, w: 128, h: 56, refs: ["meet-ai", "book-review", "vehicle-telemetry", "tomosia"] },
   { id: "api", label: "API", short: "tRPC · REST", tech: "tRPC · REST · Spring Boot · Fastify", x: 176, y: 150, w: 128, h: 56, refs: ["meet-ai", "book-review", "vehicle-telemetry", "tomosia"] },
   { id: "jobs", label: "Jobs", short: "Inngest", tech: "Inngest · @Async thread pools · schedulers", x: 336, y: 150, w: 128, h: 56, refs: ["meet-ai", "vehicle-telemetry"] },
-  { id: "ai", label: "AI", short: "Gemini", tech: "Gemini 2.5 Flash · OpenAI Realtime", x: 496, y: 150, w: 128, h: 56, refs: ["meet-ai"] },
+  { id: "ai", label: "AI", short: "Gemini", tech: "Gemini Flash · OpenAI Realtime", x: 496, y: 150, w: 128, h: 56, refs: ["meet-ai"] },
   { id: "data", label: "Data", short: "PostgreSQL", tech: "PostgreSQL · Drizzle · Spring Data JPA", x: 232, y: 276, w: 176, h: 56, refs: ["meet-ai", "book-review", "vehicle-telemetry"] },
   { id: "runtime", label: "Runtime", short: "Docker · Vercel", tech: "Docker · Vercel · Actuator health checks", x: 16, y: 356, w: 608, h: 28, refs: ["vehicle-telemetry", "tomosia", "meet-ai"] },
 ];
