@@ -253,7 +253,7 @@ export type Project = {
   tagline: string;
   summary: string;
   year: string;
-  status: "Live demo" | "Source available" | "Private beta" | "Competition entry" | "Internal tool";
+  status: "Live demo" | "Source available" | "Private beta" | "Competition entry" | "Internal tool" | "Personal tool";
   kind: string;
   role: string;
   focus: string;
@@ -457,7 +457,7 @@ const projectList: Project[] = [
       "Two strictly separated modes: unlabeled (images, raw LiDAR, ego pose and pretrained models only) for the actual mining, and oracle (ground truth) only for evaluation. A leakage test runs the unlabeled pipeline with annotations deleted and must produce the same result. Every score is a weighted sum of normalised signals that are stored and shown, and every claim is backed by multi-seed runs and corrected significance tests.",
     contributions: [
       "Designed the mining score from semantic (CLIP text-to-image across six cameras), rarity, spatial (LiDAR clusters shaped like people within a given range, sparse clusters as an occlusion proxy) and temporal (ego speed and braking) signals, each normalised to [0, 1] and explained with a template, not an LLM.",
-      "Measured mining without labels: Precision@20 beat random selection on 3 of 5 scenario tags after Benjamini–Hochberg correction, 1.8–8.5× (near riders 35% vs 4.1%, p = 4.5e-05, which also survives Holm; pedestrians under 8 m 40% vs 18%).",
+      "Measured mining without labels on a nuScenes trainval subset: for riders near the car, Precision@20 was 35% vs 30% for CLIP alone and 4% for random. It beat random on 3 of 5 scenario tags after Benjamini–Hochberg correction; only the rider tag also holds under Holm.",
       "Ran a fixed-budget detector benchmark (85 trainval scenes, 20% of frames, 3 seeds): RareDrive reached 0.666 ± 0.009 near-VRU recall vs 0.646 ± 0.020 for random, recovering about 41% of the gap to full data. I report it as a trend (p = 0.21), and the earlier null result on mini as a null result.",
       "Built pre-label and label-free QC: OWLv2 open-vocabulary drafts reach 45.6% label acceptance (vs 38.7% for COCO YOLO), with an estimated 32–50% time saving stated as an estimate with its assumptions, plus a timing study page to replace the estimate with measurements.",
       "Shipped a labelling hand-off: `raredrive release` writes a CVAT-ready COCO draft, a review order, QC flags, an auto-generated datasheet and label spec, provenance and SHA-256 checksums. A round trip through CVAT matched 390/390 images and 709/709 boxes.",
@@ -523,9 +523,9 @@ const projectList: Project[] = [
     title: "CVAT Auto-Label Gateway",
     tagline: "Gives a local CVAT server real AI models, 2D and LiDAR, without the serverless stack it normally needs.",
     summary:
-      "A small gateway that speaks the API CVAT expects from its serverless (nuclio) functions and runs the models on a Mac's GPU instead. CVAT sees it as real models: whole-task automatic annotation, per-frame detectors, click-to-mask interactors, and 3D cuboids for LiDAR tasks from a CenterPoint detector rewritten in plain PyTorch.",
+      "A small gateway that speaks the API CVAT expects from its serverless (nuclio) functions and runs the models on a Mac's GPU instead. CVAT sees it as real models: whole-task automatic annotation, per-frame detectors, click-to-mask interactors, and 3D cuboids for LiDAR tasks from a CenterPoint detector ported to plain PyTorch.",
     year: "2026",
-    status: "Internal tool",
+    status: "Personal tool",
     kind: "AI infrastructure for data labelling · Personal tool",
     role: "Solo — API design, model integration, LiDAR pipeline, evaluation",
     focus: "Bringing models into a labelling workflow",
@@ -566,8 +566,8 @@ const projectList: Project[] = [
       "Implemented the nuclio-compatible endpoints CVAT uses for automatic annotation, detectors and interactors (MobileSAM and SAM 2.1 for click-to-mask).",
       "Made output follow the label type: rectangles, polygons and masks (YOLO boxes refined by SAM), ellipses, points, skeletons and image tags (CLIP zero-shot).",
       "Added per-task models: labels in any language, including Vietnamese, become open-vocabulary prompts for YOLOE, or a custom-trained YOLO26 checkpoint.",
-      "Rewrote CenterPoint-PointPillars inference in plain PyTorch with the official nuScenes weights, so it runs without mmdet3d: 0.1 s per frame on MPS, 93% precision and 72% recall at 0.5 confidence on 162 validation frames the model never saw (vs 64% / 52% for my geometric baseline).",
-      "Built LiDAR tracking for CVAT: ego-motion from BEV image correlation (CVAT stores no pose), a constant-velocity tracker, gap filling and keyframe reduction that matches how CVAT interpolates. In a real CVAT task (41 frames) it wrote 23 tracks in 11 s, MOTA 55%.",
+      "Ported CenterPoint-PointPillars inference to plain PyTorch with the official mmdet3d weights, so it runs without mmdet3d: on 162 nuScenes val frames (1 sweep, centre match ≤ 2 m), 93% precision and 72% recall at 0.5 confidence and 0.11 s per frame on MPS, vs 64% / 52% for my geometric baseline; in tracking mode MOTA 59% vs 29%.",
+      "Built LiDAR tracking for CVAT: ego-motion from BEV image correlation (CVAT stores no pose), a constant-velocity tracker, gap filling and keyframe reduction that matches how CVAT interpolates. In one real CVAT task (scene-0553, 41 frames) it wrote 23 tracks in 11 s, MOTA 55%.",
       "Measured before trusting: a gold-set calibration command, threshold sweeps per model (YOLOE and SAM 3 have very different confidence scales), and a QC report with links to the exact frame.",
     ],
     architecture: {
@@ -614,8 +614,131 @@ const projectList: Project[] = [
     ],
   },
   {
+    slug: "labelgate",
+    index: "04",
+    title: "labelgate",
+    tagline: "Checks a delivery of driving-data labels, 2D and LiDAR, and ends with RELEASE, HOLD or REWORK. Underneath, a crash-safe queue runs deliveries in batches.",
+    summary:
+      "An open-source (MIT) Python tool for teams that receive labels from annotation vendors. It reads CVAT or a common export, runs rule checks on boxes, tracks and LiDAR cuboids, scores annotators against a gold set, and turns a reviewed sample into a verdict for the whole lot, with confidence bounds and an evidence file. The core needs only NumPy. Around it sits a processing layer: a durable job queue on SQLite and a pool of worker processes, both benchmarked and crash-tested on nuScenes data.",
+    year: "2026",
+    status: "Source available",
+    kind: "Label QC and its processing layer · Open source (MIT)",
+    role: "Design, checks, statistics, queue, benchmarks and docs",
+    focus: "Making label acceptance measurable, then running it in batches",
+    tags: ["Python", "NumPy", "SQLite (WAL)", "multiprocessing", "Prometheus", "CVAT", "LiDAR", "GitHub Actions"],
+    image: {
+      src: "/projects/labelgate-review-queue.webp",
+      alt: "labelgate 3D QC report: summary tiles, a ranked review queue of flagged cuboids, and a bird's-eye view of the selected flag",
+      width: 1440,
+      height: 900,
+    },
+    gallery: [
+      {
+        src: "/projects/labelgate-review-queue.webp",
+        alt: "3D QC report with a ranked review queue and a bird's-eye view of a flagged pair of overlapping boxes",
+        width: 1440,
+        height: 900,
+        caption: "3D QC report from the built-in demo (synthetic LiDAR scene with injected errors): flags ranked into one review queue, each with a bird's-eye view and keyboard review",
+      },
+      {
+        src: "/projects/labelgate-demo-overview.webp",
+        alt: "Demo overview: QC and gold-set results for 2D and 3D, and the lot-acceptance verdict",
+        width: 1440,
+        height: 900,
+        caption: "The demo end to end on synthetic data: rules, gold-set scoring, then lot acceptance. Here the bounds say REWORK: even the optimistic error rate is above the 2% target",
+      },
+    ],
+    links: [
+      { label: "GitHub", href: "https://github.com/tinhne/labelgate", kind: "github" },
+      { label: "Infra write-up", href: "https://github.com/tinhne/labelgate/blob/main/docs/INFRA.md", kind: "github" },
+      { label: "Benchmarks", href: "https://github.com/tinhne/labelgate/blob/main/docs/BENCHMARK.md", kind: "github" },
+    ],
+    linksNote: "Pre-release: install from the repository (not on PyPI). Some report text is still in Vietnamese.",
+    overview: [
+      "Annotation vendors deliver hundreds of scenes at a time, and the team that receives them has to decide whether to accept. Checking every label by hand is too slow; looking at a few frames gives no number to stand behind.",
+      "labelgate runs rule checks on every label, ranks what it flags into one review queue, and turns a reviewed random sample into a statistical verdict for the lot. Models are optional plugins that only write a predictions file, so the core stays NumPy-only and runs on-prem.",
+      "A real delivery is many scenes, so the second half of the project is the layer that runs them: how throughput scales with worker processes, and what happens to a delivery when a worker dies halfway.",
+    ],
+    problem:
+      "A QC team needs three answers for each delivery: which labels to look at first, how wrong the lot is with a stated confidence, and whether the batch run that produced those answers can be trusted when processes crash.",
+    solution:
+      "Checks and gold-set scoring produce findings. Acceptance sampling (with AQL 1% and LQ 5%, a single plan of n = 132, c = 3) and Clopper–Pearson or Wilson bounds turn a reviewed sample into RELEASE, HOLD or REWORK with an evidence file. A durable SQLite job queue feeds a pool of worker processes and publishes each result once, even under crashes.",
+    contributions: [
+      "LiDAR cuboid checks: size priors, fit to the point cloud (ghost, floating, sunken, cut and loose boxes), L-shape yaw, and world-frame track checks (jumps, jitter, heading flips, size or class switches). Ego motion is estimated from the LiDAR when a delivery has no poses.",
+      "2D checks for boxes, tracks, polygons, masks, polylines and skeletons, and gold-set scoring with precision / recall / F1 per class and track identity (IDF1, ID switches).",
+      "Readers for CVAT (REST, read-only), Datumaro, COCO, YOLO, KITTI, nuScenes and ASAM OpenLABEL; label versions stored as snapshots and diffed.",
+      "Lot acceptance: sampling plans with exact binomial or hypergeometric risks, Clopper–Pearson or Wilson bounds, and a release gate that also lists what it could not measure.",
+      "A durable job queue on the standard library: SQLite in WAL mode with BEGIN IMMEDIATE for every state change, leases renewed by a heartbeat, a fencing token per claim, idempotency keys, back-off retries with jitter, dead letters, a supervisor that restarts crashed workers, and Prometheus /metrics computed from the tables.",
+      "Crash tests published with their costs: kill -9 of a busy worker every 4 s over 60 real-format deliveries, a frozen worker, a killed supervisor. No job lost, no wrong result published, every result published once.",
+      "CI on GitHub Actions (Ubuntu, Python 3.10 and 3.12): 267 tests, 266 passing and 1 skipped.",
+    ],
+    architecture: {
+      layers: [
+        { name: "Input", nodes: ["CVAT REST (read-only)", "CVAT webhooks", "COCO / YOLO / KITTI", "nuScenes / OpenLABEL"] },
+        { name: "Queue", nodes: ["submit + idempotency key", "SQLite (WAL) job table", "lease + heartbeat", "fencing token per claim"] },
+        { name: "Workers", nodes: ["Supervisor", "N processes, BLAS threads = 1", "qc3d / qc2d / gold", "Detector plugin (optional)"] },
+        { name: "Decision", nodes: ["Review queue", "Sample + estimate", "RELEASE / HOLD / REWORK", "Evidence file (HTML + JSON)"] },
+      ],
+      flows: [
+        "delivery → submit → queued job",
+        "claim → run into a temp folder → rename on commit",
+        "reviewed sample → bounds → verdict",
+      ],
+      notes: [
+        "At-least-once execution, one published result per job; a re-run publishes the same findings.",
+        "One host: SQLite must sit on a local disk. Several machines would need a server database behind the same interface.",
+      ],
+    },
+    stack: [
+      { group: "Core", items: ["Python 3.10+", "NumPy", "optional SciPy / Pillow / PyYAML"] },
+      { group: "Processing layer", items: ["SQLite (WAL)", "multiprocessing", "http.server", "Prometheus text format"] },
+      { group: "Integration", items: ["CVAT REST API and webhooks", "GitHub Actions"] },
+    ],
+    features: [
+      { title: "One decision per lot", body: "RELEASE, HOLD or REWORK, with the bound behind it and a list of what was not measured." },
+      { title: "One review queue", body: "Flags ranked by likelihood × severity ÷ fix effort; a wrong keyframe is one row, not one per interpolated frame." },
+      { title: "Team review server", body: "Lots, reviewers and double review on the same release gate as the CLI, standard library only." },
+      { title: "Crash-safe batches", body: "Leases, fencing and dead letters, with the crash tests and their costs in the write-up." },
+    ],
+    challenges: [
+      {
+        title: "Threads that fought each other",
+        problem:
+          "With numpy 1.26 and its OpenBLAS build on macOS, one process kept 9.5 cores busy for work that needs one. 4 or 10 worker processes on 10 cores lost 77–100× of their throughput (one run, stopped at 3× the baseline time).",
+        approach:
+          "Pinned BLAS threads to 1 in every worker. On an M4 MacBook Air with input in the page cache, 10 workers then gave 5.25× the throughput of one (3 repeats, median), with identical findings in every configuration. The cost: each job took 1.9× longer (p50 1.49 → 2.82 s) and reserved vCPU-seconds per 1,000 frames doubled (39 → 80).",
+      },
+      {
+        title: "A worker that comes back too late",
+        problem: "A frozen worker can wake up after another worker has taken over its job and try to publish its old result.",
+        approach:
+          "Every claim gets a new random token, and renew, complete and fail are accepted only with the current token, checked in the same transaction. Test: a worker stopped with SIGSTOP for 13 s; another finished the job, and the first one's result was refused. All 8 jobs of the run were published once.",
+      },
+      {
+        title: "Safety that costs healthy jobs",
+        problem:
+          "A job that crashes its own worker must not loop forever, so attempts are counted when a job is claimed. Under a kill -9 every 4 s, far beyond any real failure rate, that also used up the 3 attempts of 5 healthy deliveries out of 60.",
+        approach:
+          "They wait as dead letters with the reason, and the storm shows on /metrics. One requeue finished them, and all 60 matched the reference findings. Counting worker deaths apart from job failures is planned.",
+      },
+      {
+        title: "What the queue costs is not settled",
+        problem:
+          "The queue's own bookkeeping is about 4 ms per job, but 2 of 3 runs at 4 workers were about 25% slower end to end than a plain process pool, and the cause is not yet found.",
+        approach: "Published as an open question in the write-up instead of quoting only the 4 ms. Finding it is the first item of the next phase.",
+      },
+      {
+        title: "Results that stayed negative",
+        problem:
+          "On the published labels of 4 nuScenes val scenes, the rules-only queue surfaced no error that a blind reviewer could confirm (reviewed by a model from rendered images, not by people).",
+        approach:
+          "Kept as a negative result. Two fixes found on the train scenes cut that queue 8× (1,192 → 144 rows) while it still flagged 90% of 280 injected errors. On a Udacity 2D set, which has more real errors, 16 of the top 20 rows were real errors (rules plus a detector plugin, same model review).",
+      },
+    ],
+  },
+  {
     slug: "goi",
-    index: "05",
+    index: "06",
     title: "Gói",
     tagline: "Gift a month of ChatGPT, Spotify or Canva with a link that opens like a 3D gift box.",
     summary:
@@ -727,7 +850,7 @@ const projectList: Project[] = [
   },
   {
     slug: "retailops-intelligence",
-    index: "06",
+    index: "07",
     title: "RetailOps Intelligence",
     tagline: "An operations inbox for online stores: tested rules find the problems, an AI copilot explains them.",
     summary:
@@ -854,7 +977,7 @@ const projectList: Project[] = [
   },
   {
     slug: "taitho",
-    index: "04",
+    index: "05",
     title: "TaiTho",
     tagline: "The MacBook notch, made useful: music, Claude Code, clipboard, timers and eye breaks, one hover away.",
     summary:
@@ -997,7 +1120,7 @@ const projectList: Project[] = [
   },
   {
     slug: "meet-ai",
-    index: "07",
+    index: "08",
     title: "Meet.AI",
     tagline: "Video meetings where an AI agent joins the call, then writes the notes.",
     summary:
@@ -1106,7 +1229,7 @@ const projectList: Project[] = [
   },
   {
     slug: "book-review",
-    index: "08",
+    index: "09",
     title: "Book Review Platform",
     tagline: "A Spring Boot API with JWT auth, roles and a React client.",
     summary:
@@ -1209,7 +1332,7 @@ const projectList: Project[] = [
   },
   {
     slug: "vehicle-telemetry",
-    index: "09",
+    index: "10",
     title: "Vehicle Telemetry System",
     tagline: "10 Hz sensor streaming to an Android Automotive dashboard.",
     summary:
@@ -1333,14 +1456,6 @@ export type ArchiveProject = {
 };
 
 export const archive: ArchiveProject[] = [
-  {
-    year: "2026",
-    title: "labelgate — label QC and acceptance for driving data",
-    description:
-      "Rule checks for 2D labels and LiDAR cuboids (geometry, point-cloud fit, track jumps, ID switches), gold-set scoring (precision, recall, F1, IDF1) and acceptance sampling that ends in RELEASE, HOLD or REWORK with an evidence file. Reads CVAT, COCO, YOLO, KITTI, nuScenes and OpenLABEL. Pre-release; the code is not public yet.",
-    stack: ["Python", "NumPy", "CVAT", "COCO · YOLO · KITTI · nuScenes"],
-    links: [],
-  },
   {
     year: "2026",
     title: "L2 Data Foundation study notebook",

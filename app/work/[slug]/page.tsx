@@ -109,7 +109,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </Link>
           <span>
             Case study <span className="text-ink-2">{project.index}</span>
-            <span className="text-ink-4"> / 0{projects.length}</span>
+            <span className="text-ink-4"> / {String(projects.length).padStart(2, "0")}</span>
           </span>
         </div>
 
