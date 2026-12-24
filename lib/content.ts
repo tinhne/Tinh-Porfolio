@@ -1781,10 +1781,14 @@ export type Achievement = {
 export const achievements: Achievement[] = [
   {
     title: "LG Dream Code",
-    org: "LG",
+    org: "LG Electronics R&D Vietnam",
     kind: "Competition",
     result: "Top 30 · Finalist",
-    // CONFIRM: year, and a certificate or announcement link if available.
+    date: "2026",
+    link: {
+      label: "Certificate",
+      href: "https://res.cloudinary.com/dbgcpl6na/image/upload/v1790683242/lgdreamcode_amtb02.jpg",
+    },
     confirmed: true,
   },
   {
