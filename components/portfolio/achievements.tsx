@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { achievements, education } from "@/lib/content";
 import { Reveal } from "./reveal";
 import { ExternalLink, RegMarks } from "./primitives";
@@ -10,7 +11,7 @@ export function Achievements() {
     <section
       id="recognition"
       aria-labelledby="recognition-title"
-      className="border-t border-rule bg-canvas-2/50 py-24 md:py-32"
+      className="border-t border-rule bg-canvas-2/50 py-20 md:py-28"
     >
       <div className="container-x">
         <SectionHeader
@@ -21,7 +22,7 @@ export function Achievements() {
           muted="Competitions, certificates and the degree behind them."
         />
 
-        <div className="mt-16 grid grid-cols-1 gap-10 md:mt-24 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-12 grid grid-cols-1 gap-10 md:mt-16 lg:grid-cols-12 lg:gap-8">
           <Reveal className="lg:col-span-5">
             <div className="relative flex h-full flex-col border border-rule bg-panel/60 p-6 md:p-8">
               <RegMarks />
@@ -64,7 +65,14 @@ export function Achievements() {
                   </p>
                 </div>
                 <span className="text-[15px] sm:text-right">
-                  {item.link && <ExternalLink href={item.link.href}>{item.link.label}</ExternalLink>}
+                  {item.link &&
+                    (item.link.href.startsWith("/") ? (
+                      <Link href={item.link.href} className="link-draw text-ink-2 hover:text-ink">
+                        {item.link.label}
+                      </Link>
+                    ) : (
+                      <ExternalLink href={item.link.href}>{item.link.label}</ExternalLink>
+                    ))}
                 </span>
               </Reveal>
             ))}

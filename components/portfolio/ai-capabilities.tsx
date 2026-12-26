@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Plus } from "lucide-react";
 import { aiCapabilities, evidenceLabels, type Capability } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { EvidenceMark, RefLinks } from "./primitives";
@@ -61,15 +62,24 @@ export function AiCapabilities() {
 
   return (
     <>
-      {/* Small screens: everything open, no tabs to hunt through */}
-      <div className="space-y-12 md:hidden">
-        {aiCapabilities.map((cap) => (
-          <div key={cap.key}>
-            <p className="font-mono text-[13px] text-brand">{cap.key}</p>
-            <h4 className="mt-2 text-xl font-medium tracking-tight text-ink">{cap.title}</h4>
-            <p className="mb-5 mt-1.5 text-[16px] text-ink-3">{cap.summary}</p>
-            <CapabilityItems capability={cap} />
-          </div>
+      {/* Small screens: one group per row, the first one open */}
+      <div className="border-t border-rule md:hidden">
+        {aiCapabilities.map((cap, i) => (
+          <details key={cap.key} open={i === 0} className="group/cap border-b border-rule">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-5 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block text-[19px] font-medium tracking-tight text-ink">{cap.title}</span>
+                <span className="mt-1 block text-[16px] leading-snug text-ink-3">{cap.summary}</span>
+              </span>
+              <Plus
+                aria-hidden
+                className="mt-1 size-5 shrink-0 text-ink-3 transition-transform duration-300 group-open/cap:rotate-45"
+              />
+            </summary>
+            <div className="pb-5">
+              <CapabilityItems capability={cap} />
+            </div>
+          </details>
         ))}
       </div>
 

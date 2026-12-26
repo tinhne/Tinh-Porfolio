@@ -62,7 +62,7 @@ export function Skills() {
   }, [active]);
 
   return (
-    <section id="skills" aria-labelledby="skills-title" className="py-24 md:py-32">
+    <section id="skills" aria-labelledby="skills-title" className="py-20 md:py-28">
       <div className="container-x">
         <SectionHeader
           id="skills-title"
@@ -72,7 +72,7 @@ export function Skills() {
           muted="Each one traced back to real work."
         />
 
-        <div className="mt-16 grid grid-cols-1 gap-12 md:mt-24 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-12 grid grid-cols-1 gap-12 md:mt-16 lg:grid-cols-12 lg:gap-8">
           <Reveal className="hidden lg:col-span-4 lg:block">
             <div className="sticky top-28 border-t border-rule pt-5">
               <p className="label mb-5">

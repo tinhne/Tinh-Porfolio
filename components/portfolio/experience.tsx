@@ -9,7 +9,7 @@ export function Experience() {
     <section
       id="experience"
       aria-labelledby="experience-title"
-      className="border-t border-rule bg-canvas-2/50 py-24 md:py-32"
+      className="border-t border-rule bg-canvas-2/50 py-20 md:py-28"
     >
       <div className="container-x">
         <SectionHeader
@@ -20,7 +20,7 @@ export function Experience() {
           muted="Real teams, real codebases."
         />
 
-        <ol className="mt-16 md:mt-24">
+        <ol className="mt-12 md:mt-16">
           {experience.map((job, i) => (
             <Reveal
               as="li"

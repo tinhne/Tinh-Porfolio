@@ -17,7 +17,7 @@ export function ArchitectureDiagram({
         <span>
           <span className="text-brand">fig. A{index}</span> — Architecture
         </span>
-        <span className="hidden text-ink-4 sm:inline">top → bottom = request → storage</span>
+        <span className="hidden text-ink-4 sm:inline">Read top to bottom</span>
       </figcaption>
 
       <ol className="relative px-4 py-5 md:px-6 md:py-7">

@@ -80,7 +80,7 @@ export function SectionHeader({
         id={id}
         className={cn(
           "text-ink",
-          size === "display" ? "display mt-12 max-w-[12ch] md:mt-16" : "heading mt-10 max-w-[20ch] md:mt-14",
+          size === "display" ? "display mt-12 max-w-[12ch] md:mt-16" : "heading mt-8 max-w-[20ch] md:mt-10",
         )}
       >
         <Line delay={0.22}>{title}</Line>

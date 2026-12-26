@@ -5,7 +5,7 @@ import { SectionHeader } from "./section-header";
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-title" className="pb-24 pt-16 md:pb-32 md:pt-24">
+    <section id="about" aria-labelledby="about-title" className="pb-20 pt-14 md:pb-28 md:pt-20">
       <div className="container-x">
         <SectionHeader
           id="about-title"
@@ -15,8 +15,8 @@ export function About() {
           muted="into real products."
         />
 
-        <div className="mt-14 grid grid-cols-1 gap-14 md:mt-20 lg:grid-cols-12 lg:gap-8">
-          <Reveal className="lg:col-span-4">
+        <div className="mt-12 grid grid-cols-1 gap-12 md:mt-16 lg:grid-cols-12 lg:gap-8">
+          <Reveal className="order-last lg:order-none lg:col-span-4">
             <dl className="border-t border-rule">
               {about.facts.map((fact) => (
                 <div
@@ -35,14 +35,18 @@ export function About() {
               text={about.paragraphs[0]}
               className="text-[clamp(1.375rem,2.5vw,2.125rem)] font-medium leading-[1.3] tracking-[-0.025em] text-ink"
             />
-            <Reveal>
-              <p className="lead mt-8 max-w-[62ch] text-ink-3">{about.paragraphs[1]}</p>
-            </Reveal>
+            {about.paragraphs.slice(1).map((paragraph) => (
+              <Reveal key={paragraph}>
+                <p className="mt-6 max-w-[64ch] text-pretty text-[18px] leading-[1.65] text-ink-2">
+                  {paragraph}
+                </p>
+              </Reveal>
+            ))}
           </div>
         </div>
 
         {/* How I work */}
-        <div className="mt-24 md:mt-32">
+        <div className="mt-16 md:mt-24">
           <Reveal>
             <div className="flex items-baseline justify-between gap-4">
               <h3 className="text-xl font-medium tracking-tight text-ink md:text-2xl">
@@ -57,22 +61,24 @@ export function About() {
                 as="li"
                 key={step.title}
                 delay={i * 0.06}
-                className="group relative border-b border-rule pb-8 pr-6 pt-6 sm:even:border-l sm:even:pl-5 lg:border-b-0 lg:border-l lg:pl-5 lg:first:border-l-0 lg:first:pl-0"
+                className="group relative grid grid-cols-[2.25rem_1fr] border-b border-rule py-5 pr-4 sm:block sm:pb-8 sm:pr-6 sm:pt-6 sm:even:border-l sm:even:pl-5 lg:border-b-0 lg:border-l lg:pl-5 lg:first:border-l-0 lg:first:pl-0"
               >
                 <span
                   aria-hidden
                   className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-brand transition-transform duration-700 ease-out-expo group-hover:scale-x-100"
                 />
-                <span className="font-mono text-[12px] text-brand">0{i + 1}</span>
-                <p className="mt-6 text-xl font-medium tracking-tight text-ink">{step.title}</p>
-                <p className="mt-2 text-[16px] leading-relaxed text-ink-3">{step.body}</p>
+                <span className="pt-1 font-mono text-[12px] text-brand">0{i + 1}</span>
+                <div>
+                  <p className="text-[19px] font-medium tracking-tight text-ink sm:mt-5 sm:text-xl">{step.title}</p>
+                  <p className="mt-1.5 text-[16px] leading-relaxed text-ink-3 sm:mt-2">{step.body}</p>
+                </div>
               </Reveal>
             ))}
           </ol>
         </div>
 
         {/* Currently exploring */}
-        <div className="mt-24 grid grid-cols-1 gap-10 md:mt-32 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-16 grid grid-cols-1 gap-8 md:mt-24 lg:grid-cols-12 lg:gap-8">
           <Reveal className="lg:col-span-4">
             <h3 className="text-xl font-medium tracking-tight text-ink md:text-2xl">
               Currently exploring

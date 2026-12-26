@@ -36,7 +36,7 @@ export function Contact() {
         <div className="halo absolute -bottom-[60%] left-[20%] h-[110vmax] w-[110vmax]" />
       </div>
 
-      <div className="container-x py-24 md:py-32">
+      <div className="container-x py-20 md:py-28">
         <SectionHeader
           id="contact-title"
           index="07"

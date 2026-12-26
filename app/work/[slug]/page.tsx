@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { projects, site } from "@/lib/content";
+import { projects, site, type Shot } from "@/lib/content";
 import { ArchitectureDiagram } from "@/components/portfolio/architecture-diagram";
 import { ExternalLink, RegMarks, Tag } from "@/components/portfolio/primitives";
 import { ProjectStatus } from "@/components/portfolio/projects";
@@ -17,6 +17,18 @@ export function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Phone screenshots in a row share one row; everything else gets the full width. */
+function groupShots(gallery: Shot[]): Shot[][] {
+  const groups: Shot[][] = [];
+  for (const shot of gallery) {
+    const last = groups.at(-1);
+    const portrait = shot.height > shot.width * 1.3;
+    if (portrait && last && last[0].height > last[0].width * 1.3) last.push(shot);
+    else groups.push([shot]);
+  }
+  return groups;
+}
 
 const plain = (s: string) => s.replace(/\u2011/g, "-");
 
@@ -63,7 +75,7 @@ function Block({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="border-t border-rule pb-16 pt-6 md:pb-24">
+    <section id={id} aria-labelledby={`${id}-title`} className="border-t border-rule pb-14 pt-6 md:pb-20">
       <Reveal>
         <h2 id={`${id}-title`} className="label flex gap-4">
           <span className="text-brand">§ {String(n).padStart(2, "0")}</span>
@@ -91,7 +103,8 @@ export default async function CaseStudyPage({ params }: Props) {
     author: { "@type": "Person", name: site.name, url: site.url },
     codeRepository: project.links.find((l) => l.kind === "github")?.href,
     programmingLanguage: project.tags,
-    dateCreated: project.year,
+    // `year` can be a range; schema.org wants a single date.
+    dateCreated: project.year.slice(0, 4),
   };
 
   return (
@@ -180,12 +193,12 @@ export default async function CaseStudyPage({ params }: Props) {
               className="h-auto w-full"
             />
           </div>
-          <figcaption className="label mt-3 text-ink-4">
-            <span className="text-brand">fig. P{project.index}</span> — {project.image.alt}
+          <figcaption className="mt-3 max-w-[80ch] text-pretty text-[15px] leading-relaxed text-ink-3">
+            {project.image.alt}
           </figcaption>
         </figure>
 
-        <div className="mt-20 grid grid-cols-1 gap-10 md:mt-28 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-16 grid grid-cols-1 gap-10 md:mt-20 lg:grid-cols-12 lg:gap-8">
           <nav aria-label="Case study sections" className="hidden lg:col-span-3 lg:block">
             <ol className="sticky top-28 space-y-2 border-t border-rule pt-5">
               {sections.map((s, i) => (
@@ -213,7 +226,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     className={
                       i === 0
                         ? "text-[clamp(1.25rem,2.2vw,1.75rem)] font-medium leading-[1.35] tracking-[-0.022em] text-ink"
-                        : "lead max-w-[64ch] text-ink-3"
+                        : "lead max-w-[64ch] text-ink-2"
                     }
                   >
                     {p}
@@ -327,25 +340,39 @@ export default async function CaseStudyPage({ params }: Props) {
 
             <Block id="screens" n={8} title="Screens">
               <div className="space-y-10">
-                {project.gallery.map((shot, i) => (
-                  <figure key={shot.src + i}>
-                    <div className="relative overflow-hidden border border-rule bg-panel">
-                      <Image
-                        src={shot.src}
-                        alt={shot.alt}
-                        width={shot.width}
-                        height={shot.height}
-                        sizes="(min-width: 1024px) 900px, 100vw"
-                        className="h-auto w-full"
-                      />
+                {groupShots(project.gallery).map((group) => {
+                  const phones = group[0].height > group[0].width * 1.3;
+                  return (
+                    <div
+                      key={group[0].src}
+                      className={phones ? "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3" : undefined}
+                    >
+                      {group.map((shot) => (
+                        <figure key={shot.src}>
+                          <div className="relative overflow-hidden border border-rule bg-panel">
+                            <Image
+                              src={shot.src}
+                              alt={shot.alt}
+                              width={shot.width}
+                              height={shot.height}
+                              sizes={
+                                phones
+                                  ? "(min-width: 640px) 300px, 50vw"
+                                  : "(min-width: 1024px) 900px, 100vw"
+                              }
+                              className="h-auto w-full"
+                            />
+                          </div>
+                          {shot.caption && (
+                            <figcaption className="mt-3 text-pretty text-[15px] leading-relaxed text-ink-3">
+                              {shot.caption}
+                            </figcaption>
+                          )}
+                        </figure>
+                      ))}
                     </div>
-                    {shot.caption && (
-                      <figcaption className="label mt-3 text-ink-4">
-                        <span className="text-ink-3">S{i + 1}</span> — {shot.caption}
-                      </figcaption>
-                    )}
-                  </figure>
-                ))}
+                  );
+                })}
               </div>
             </Block>
 

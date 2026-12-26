@@ -72,7 +72,7 @@ export function AiBuilder() {
     <section
       id="ai"
       aria-labelledby="ai-title"
-      className="relative isolate overflow-hidden border-y border-rule bg-canvas-2/70 py-24 md:py-32"
+      className="relative isolate overflow-hidden border-y border-rule bg-canvas-2/70 py-20 md:py-28"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="halo absolute -left-[30%] top-[10%] h-[90vmax] w-[90vmax] opacity-70" />
@@ -98,12 +98,12 @@ export function AiBuilder() {
         <Reveal delay={0.1}>
           <p className="mt-8 max-w-[62ch] border-l border-pulse/60 pl-4 text-[16px] leading-relaxed text-ink-3">
             To be precise about it: I&apos;m an application engineer, not an ML researcher. I
-            don&apos;t train models — I build reliable software around them.
+            fine-tune and evaluate existing models, and build reliable software around them.
           </p>
         </Reveal>
 
         {/* fig. 04 — swimlane of who does what */}
-        <Reveal className="mt-16 md:mt-24">
+        <Reveal className="mt-12 md:mt-16">
           <figure className="relative border border-rule bg-canvas/60">
             <RegMarks />
             <figcaption className="label flex flex-wrap items-center justify-between gap-3 border-b border-rule px-4 py-3 md:px-5">
@@ -157,7 +157,7 @@ export function AiBuilder() {
           </figure>
         </Reveal>
 
-        <div className="mt-20 md:mt-28">
+        <div className="mt-16 md:mt-20">
           <Reveal>
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <h3 className="text-xl font-medium tracking-tight text-ink md:text-2xl">

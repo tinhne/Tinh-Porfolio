@@ -70,7 +70,9 @@ export type RefId =
   | "cvat-autolabel"
   | "goi"
   | "taitho"
-  | "vdrisafe";
+  | "vdrisafe"
+  | "labelgate"
+  | "robotaxi";
 
 export const refs: Record<RefId, { label: string; href: string }> = {
   retailops: { label: "RetailOps Intelligence", href: "/work/retailops-intelligence" },
@@ -95,6 +97,8 @@ export const refs: Record<RefId, { label: string; href: string }> = {
   goi: { label: "Gói", href: "/work/goi" },
   taitho: { label: "TaiTho", href: "/work/taitho" },
   vdrisafe: { label: "VDriSafe", href: "/work/vdrisafe" },
+  labelgate: { label: "labelgate", href: "/work/labelgate" },
+  robotaxi: { label: "RoboTaxi", href: "/work/robotaxi-seg" },
 };
 
 /* ------------------------------------------------------------------ */
@@ -251,7 +255,10 @@ export type Project = {
   index: string;
   title: string;
   tagline: string;
+  /** One or two sentences, shown on the home page. Details belong in `overview`. */
   summary: string;
+  /** Large entry on the home page; the rest go in the compact grid. */
+  featured?: boolean;
   year: string;
   status: "Live demo" | "Source available" | "Private beta" | "Competition entry" | "Internal tool" | "Personal tool";
   kind: string;
@@ -280,11 +287,12 @@ const projectList: Project[] = [
   {
     slug: "vdrisafe",
     index: "01",
+    featured: true,
     // Non-breaking hyphens keep "VN-LiDAR-4D" on one line in the big title.
     title: "VDriSafe + VN‑LiDAR‑4D",
     tagline: "An emergency-braking testbed for Vietnamese streets, where every scene is replayed with and without the AI.",
     summary:
-      "A team capstone in the VinAI Practical Program (team T025, Demo Day December 2026). VDriSafe stages Vietnamese-style near-misses in Unity, predicts collisions from what a simulated LiDAR actually sees, and picks a braking or steering plan on a vehicle-physics model. My part was VN-LiDAR-4D, a validation layer built alongside it: an independent NumPy braking engine and a 32-beam LiDAR simulator, each checked against outside references, plus the test rules, the docs, and the Demo Day video and slides.",
+      "A team capstone in the VinAI Practical Program: near-misses staged in Unity, collisions predicted from what a simulated LiDAR sees. My part is VN-LiDAR-4D, a validation layer built alongside it.",
     year: "2026",
     status: "Live demo",
     kind: "Autonomous-driving safety · Team capstone (T025)",
@@ -332,7 +340,7 @@ const projectList: Project[] = [
       "The team repository is private. Every number here is measured in simulation; VDriSafe is not a driving system and makes no claim about real roads.",
     overview: [
       "The dangerous moments of Vietnamese traffic, a motorbike cutting across, a pedestrian stepping out behind a truck, a car shooting out of a narrow lane, happen every day but are almost absent from public driving datasets, and real crashes cannot be staged to teach a model.",
-      "The team built them in simulation instead: 49 scenario families on 21 maps, including an OpenStreetMap map of Hanoi and narrow lanes. Every 0.1 s the loop goes scene → Unity with a 64-beam LiDAR → collision prediction → three warning levels → a planner that tries braking and steering options on a vehicle model → commands back to Unity, so each scene can be replayed with and without the AI.",
+      "The team (T025 in the VinAI Practical Program, Demo Day December 2026) built them in simulation instead: 49 scenario families on 21 maps, including an OpenStreetMap map of Hanoi and narrow lanes. Every 0.1 s the loop goes scene → Unity with a 64-beam LiDAR → collision prediction → three warning levels → a planner that tries braking and steering options on a vehicle model → commands back to Unity, so each scene can be replayed with and without the AI.",
       "Team result, in simulation: collision-prediction AUROC 0.850 on the held-out test set (21 episodes) and 0.918 on unseen maps, against 0.730 and 0.791 for the time-to-collision (TTC) baseline.",
     ],
     problem:
@@ -397,11 +405,11 @@ const projectList: Project[] = [
   },
   {
     slug: "raredrive",
-    index: "02",
+    index: "06",
     title: "RareDrive AI",
     tagline: "A data engine that finds the rare road scenes worth labelling, explains why, and drafts the labels.",
     summary:
-      "A scenario-aware data engine for vulnerable road user (VRU) detection on nuScenes: it ranks unlabeled frames by how rare and hard they are, explains every pick, pre-labels and QCs the chosen batch, and packages it for CVAT. Built solo as a competition entry, with every result measured, tested for label leakage and reported with its statistics.",
+      "Ranks unlabeled driving frames by how rare and hard they are, explains each pick, then drafts and checks the labels.",
     year: "2026",
     status: "Competition entry",
     kind: "ADAS data engineering · AI20K L2→L3 competition",
@@ -519,11 +527,11 @@ const projectList: Project[] = [
   },
   {
     slug: "cvat-autolabel",
-    index: "03",
+    index: "07",
     title: "CVAT Auto-Label Gateway",
     tagline: "Gives a local CVAT server real AI models, 2D and LiDAR, without the serverless stack it normally needs.",
     summary:
-      "A small gateway that speaks the API CVAT expects from its serverless (nuclio) functions and runs the models on a Mac's GPU instead. CVAT sees it as real models: whole-task automatic annotation, per-frame detectors, click-to-mask interactors, and 3D cuboids for LiDAR tasks from a CenterPoint detector ported to plain PyTorch.",
+      "Makes models on a Mac's GPU appear as built-in CVAT tools: automatic boxes, click-to-mask, and 3D cuboids for LiDAR.",
     year: "2026",
     status: "Personal tool",
     kind: "AI infrastructure for data labelling · Personal tool",
@@ -615,11 +623,11 @@ const projectList: Project[] = [
   },
   {
     slug: "labelgate",
-    index: "04",
+    index: "08",
     title: "labelgate",
-    tagline: "Checks a delivery of driving-data labels, 2D and LiDAR, and ends with RELEASE, HOLD or REWORK. Underneath, a crash-safe queue runs deliveries in batches.",
+    tagline: "Checks a delivery of driving-data labels, 2D and LiDAR, and ends with a verdict: release, hold or rework.",
     summary:
-      "An open-source (MIT) Python tool for teams that receive labels from annotation vendors. It reads CVAT or a common export, runs rule checks on boxes, tracks and LiDAR cuboids, scores annotators against a gold set, and turns a reviewed sample into a verdict for the whole lot, with confidence bounds and an evidence file. The core needs only NumPy. Around it sits a processing layer: a durable job queue on SQLite and a pool of worker processes, both benchmarked and crash-tested on nuScenes data.",
+      "Rule checks on every label, a gold-set score per annotator, and a sampled verdict with confidence bounds. A crash-safe queue runs large deliveries.",
     year: "2026",
     status: "Source available",
     kind: "Label QC and its processing layer · Open source (MIT)",
@@ -738,11 +746,12 @@ const projectList: Project[] = [
   },
   {
     slug: "goi",
-    index: "06",
+    index: "03",
+    featured: true,
     title: "Gói",
     tagline: "Gift a month of ChatGPT, Spotify or Canva with a link that opens like a 3D gift box.",
     summary:
-      "A gifting product for digital subscriptions in Vietnam. The sender picks a gift, wrapping, occasion and message and pays by bank QR; the recipient presses and holds to tear the paper, the lid pops with light and confetti, and only then chooses how to receive the gift. The sender never sees the recipient's account details.",
+      "The sender picks a gift, a wrapping and a message. The recipient holds to tear the paper, the lid pops, and only then do they choose how to receive it.",
     year: "2026",
     status: "Live demo",
     kind: "Consumer web product · Personal project",
@@ -784,9 +793,38 @@ const projectList: Project[] = [
         height: 1200,
         caption: "The gift card and message; only now does the recipient choose how to receive it",
       },
+      {
+        src: "/projects/goi-tet.webp",
+        alt: "Red gift box with a gold ribbon, red lanterns and falling petals",
+        width: 554,
+        height: 1201,
+        caption: "Tết: lanterns and falling petals",
+      },
+      {
+        src: "/projects/goi-birthday.webp",
+        alt: "Orange gift box with a white ribbon and glossy balloons",
+        width: 554,
+        height: 1201,
+        caption: "Birthday: glossy balloons",
+      },
+      {
+        src: "/projects/goi-love.webp",
+        alt: "Pink striped gift box with 3D hearts",
+        width: 554,
+        height: 1201,
+        caption: "Valentine's: hearts that float up",
+      },
+      {
+        src: "/projects/goi-grad.webp",
+        alt: "Navy gift box with gold stars",
+        width: 554,
+        height: 1201,
+        caption: "Graduation: gold stars",
+      },
     ],
     links: [
       { label: "Live demo", href: "https://goi-omega.vercel.app", kind: "live" },
+      { label: "Open a gift", href: "https://goi-omega.vercel.app/g/demo?dip=tet", kind: "demo" },
       { label: "Showcase repo", href: "https://github.com/tinhne/goi-showcase", kind: "github" },
     ],
     linksNote:
@@ -850,11 +888,12 @@ const projectList: Project[] = [
   },
   {
     slug: "retailops-intelligence",
-    index: "07",
+    index: "05",
+    featured: true,
     title: "RetailOps Intelligence",
     tagline: "An operations inbox for online stores: tested rules find the problems, an AI copilot explains them.",
     summary:
-      "A B2B SaaS that imports a store's products, orders and stock from CSV, detects oversold SKUs, late shipments, refunds owed and inconsistent data with nine deterministic rules, and gives the team a prioritised inbox where every fix is verified by the next data import.",
+      "Import a store's orders and stock, and nine fixed rules find oversold items, late shipments and refunds owed. Every fix is checked by the next import.",
     year: "2026",
     status: "Source available",
     kind: "Full-stack B2B SaaS · Personal project",
@@ -977,11 +1016,12 @@ const projectList: Project[] = [
   },
   {
     slug: "taitho",
-    index: "05",
+    index: "04",
+    featured: true,
     title: "TaiTho",
     tagline: "The MacBook notch, made useful: music, Claude Code, clipboard, timers and eye breaks, one hover away.",
     summary:
-      "A native macOS app written in SwiftUI and AppKit that turns the notch into a small hub: live activities beside the notch, Now Playing for any player, a Claude Code companion with sessions, quota and approvals, a searchable clipboard with boards and a paste queue, a file-drop strip of quick actions, a screenshot editor and screen recorder, presenter tools, a lunar calendar with to-dos, timers with a 20-20-20 eye-break overlay, and its own Settings app.",
+      "A native macOS app that turns the dead space around the camera into a small hub: a glance when it is closed, full pages when you hover.",
     year: "2026",
     status: "Private beta",
     kind: "Native macOS app · Personal project",
@@ -1120,120 +1160,225 @@ const projectList: Project[] = [
   },
   {
     slug: "meet-ai",
-    index: "08",
+    index: "02",
+    featured: true,
     title: "Meet.AI",
-    tagline: "Video meetings where an AI agent joins the call, then writes the notes.",
+    tagline: "Video meetings with an AI teammate that speaks, writes the notes and remembers.",
     summary:
-      "A full-stack SaaS where users create AI agents, meet with them over video, and get a transcript, a structured summary and a chat that remembers the meeting.",
-    year: "2025",
+      "Invite people and an AI agent to the same call. Afterwards you get the transcript, the decisions, the action items, and a chat that answers with timestamps.",
+    year: "2025 — 2026",
     status: "Live demo",
     kind: "Full-stack SaaS · Personal project",
     // CONFIRM (TODO for Tinh): the meetai README says the base was built by
     // working through a chapter-based Next.js SaaS course (commits 01–28) and
     // then extended. Choose the wording for that here; nothing is invented.
     role: "Solo developer — design, full stack, deployment",
-    focus: "Event-driven AI processing",
-    tags: ["Next.js", "TypeScript", "tRPC", "Drizzle", "Inngest", "Gemini", "OpenAI"],
+    focus: "Real-time calls and AI work in the background",
+    tags: ["Next.js", "TypeScript", "tRPC", "PostgreSQL + pgvector", "Inngest", "Gemini", "OpenAI Realtime"],
     image: {
-      src: "/projects/meet-ai.webp",
-      alt: "Meet.AI landing page with the headline ‘AI Meeting Assistant for Transcription, Summaries & Smart Notes’",
-      width: 1600,
-      height: 902,
+      src: "/projects/meet-ai-hero.webp",
+      alt: "Meet.AI home page: ‘Meetings with an AI that listens, speaks and remembers’, next to a call where the AI is speaking",
+      width: 1440,
+      height: 900,
     },
     gallery: [
       {
-        src: "/projects/meet-ai.webp",
-        alt: "Meet.AI landing page",
-        width: 1600,
-        height: 902,
-        caption: "Public landing page (live at meetai-assistant.vercel.app)",
+        src: "/projects/meet-ai-notes.webp",
+        alt: "A meeting transcript on the left; summary, decisions and action items on the right",
+        width: 1440,
+        height: 900,
+        caption: "Notes after a call: a short summary, decisions with timestamps, and action items with owners (sample meeting)",
+      },
+      {
+        src: "/projects/meet-ai-ask.webp",
+        alt: "Ask AI answering a question about the meeting, with the quoted transcript lines highlighted",
+        width: 1440,
+        height: 900,
+        caption: "Ask AI: the answer cites its moments, and those lines light up in the transcript",
+      },
+      {
+        src: "/projects/meet-ai-pricing.webp",
+        alt: "Pricing page with Free, Pro and Team plans",
+        width: 1440,
+        height: 900,
+        caption: "Plans in USD or VND; the limits listed here are the ones the server enforces",
       },
     ],
     links: [
+      { label: "Live demo", href: "https://meetai-assistant.vercel.app/en", kind: "live" },
       { label: "GitHub", href: "https://github.com/tinhne/meetai", kind: "github" },
-      { label: "Live demo", href: "https://meetai-assistant.vercel.app", kind: "live" },
     ],
+    linksNote:
+      "The notes demo on the home page uses a sample meeting and needs no account. The app is in Vietnamese and English.",
     overview: [
-      "Meet.AI lets a user define AI agents with their own instructions, schedule meetings, and run video calls in which the agent takes part as a participant.",
-      "When the call ends, the recording and transcript are processed in the background into a markdown summary with timestamped notes. Afterwards the user can ask the meeting questions: Ask AI streams an answer built from the summary, the transcript and the agent's instructions.",
+      "In a meeting, whoever takes the notes can barely take part, and a week later nobody agrees on what was decided. Meet.AI puts an AI agent in the call as a participant: it can answer out loud when you call its name, and it writes everything up afterwards.",
+      "The first version was a one-to-one call with an agent and a summary at the end. The current one is for groups: invite links, a waiting room, guests, four levels of how much the AI talks, Vietnamese transcripts, memory across meetings, and a practice mode for IELTS and job interviews.",
     ],
     problem:
-      "Meeting notes are tedious and inconsistent, and context disappears once the call ends. Building a fix means coordinating real-time video, slow and bursty AI work, and paid tiers — without making the app feel slow.",
+      "A useful meeting assistant has to do three hard things at once: hold a live voice conversation, process long recordings without making anyone wait, and get Vietnamese right, which the video provider's own transcription does not support.",
     solution:
-      "Treat each call as a stream of events. Stream webhooks drive the meeting lifecycle, heavy AI work runs as retryable Inngest steps outside the request path, and every result lands back in Postgres where typed tRPC procedures serve it to the UI.",
+      "Each part runs where it fits. The voice agent lives in a small always-on worker, the slow AI work runs as background steps that can retry on their own, and the web app only reads finished results from Postgres.",
     contributions: [
-      "Modelled users, agents and meetings in a Drizzle schema on Neon Postgres, with typed tRPC routers per module (agents, meetings, billing).",
-      "Wired Stream webhooks into the meeting lifecycle: session start connects the agent through OpenAI Realtime; session end, transcription-ready and recording-ready events update the meeting.",
-      "Built the Inngest pipeline that fetches the transcript, resolves each speaker to a user or an agent, and summarizes it with Gemini Flash through the @google/genai SDK.",
-      "Implemented Ask AI after the meeting: a streaming route that answers with Gemini from the stored summary, the transcript and the agent's instructions.",
-      "Set up Better Auth (email/password, Google, GitHub) and Polar subscriptions; the Free plan allows one agent, plus five meetings, 60 minutes of recording and 10 minutes of AI voice a month.",
-      "Deployed on Vercel.",
+      "Built group calls: invite links, a waiting room, guests who join without an account, and four AI modes, from conversational to notes only.",
+      "Moved the voice agent out of serverless functions, which freeze after responding and dropped it mid-call, into a long-running worker that signs its requests and counts the minutes the AI speaks.",
+      "Built the notes pipeline as Inngest steps: Stream says who spoke when, Gemini transcribes the recording again for Vietnamese, then writes the summary, decisions and action items.",
+      "Made Ask AI point back to its sources: answers come with the timestamps they rest on, in one meeting or across all of them, using embeddings stored in pgvector.",
+      "Gave agents a memory: facts and decisions are saved after each meeting, near-duplicates are merged, and the agent is briefed before the next call.",
+      "Added a practice mode for IELTS speaking, interviews and sales calls, with an AI scorecard at the end.",
+      "Enforced plan limits, rate limits and access rules on the server, with sign-in through Better Auth and subscriptions through Polar.",
     ],
     architecture: {
       layers: [
-        { name: "Client", nodes: ["Next.js 15 App Router", "TanStack Query", "Stream Video SDK"] },
-        { name: "API", nodes: ["tRPC routers", "Better Auth routes", "Webhook handler", "Ask AI streaming route"] },
-        { name: "Async", nodes: ["Inngest: meetings/processing"] },
-        { name: "AI", nodes: ["Gemini Flash · summaries, Ask AI", "OpenAI Realtime · in-call voice only"] },
-        { name: "Data & services", nodes: ["Neon Postgres + Drizzle", "Polar billing", "Stream"] },
+        { name: "Client", nodes: ["Next.js 15 App Router", "Vietnamese + English", "Custom call room (Stream Video)"] },
+        { name: "API", nodes: ["tRPC routers", "Stream webhooks", "Ask AI streaming route", "Better Auth"] },
+        { name: "Live voice", nodes: ["Agent worker (Docker)", "OpenAI Realtime"] },
+        { name: "Background", nodes: ["Inngest: transcript → insights → scorecard", "Gemini · transcription, notes, embeddings"] },
+        { name: "Data", nodes: ["Neon Postgres + Drizzle", "pgvector: meetings, memories, documents", "Polar billing"] },
       ],
       flows: [
-        "typed queries & mutations",
-        "events from webhooks & procedures",
-        "model calls per step",
-        "results persisted",
+        "typed queries, join links, webhooks",
+        "call started → signed request to the worker",
+        "call ended → background job",
+        "results stored, then searchable",
       ],
       notes: [
-        "Meeting processing never runs inside a request: webhooks only record state and emit events.",
-        "Each Inngest step (parse transcript and speakers → summarize → complete → notify) retries independently.",
+        "Webhooks only record what happened and start a job; no AI work runs inside a request.",
+        "OpenAI is used only for live voice. Every text task goes through Gemini.",
       ],
     },
     stack: [
-      { group: "Frontend", items: ["Next.js 15.5", "React", "TypeScript", "Tailwind CSS 4", "Radix UI", "nuqs"] },
+      { group: "Frontend", items: ["Next.js 15", "React 19", "TypeScript", "Tailwind CSS 4", "Radix UI", "next-intl"] },
       { group: "API & auth", items: ["tRPC", "TanStack Query", "Zod", "Better Auth"] },
-      { group: "Data", items: ["Neon (serverless Postgres)", "Drizzle ORM"] },
-      { group: "AI & jobs", items: ["Gemini Flash (@google/genai)", "OpenAI Realtime (via Stream, voice only)", "Inngest"] },
-      { group: "Platform", items: ["Stream Video", "Polar", "Vercel"] },
+      { group: "Data", items: ["Neon (serverless Postgres)", "Drizzle ORM", "pgvector"] },
+      { group: "AI & jobs", items: ["Gemini Flash (@google/genai)", "OpenAI Realtime (voice only)", "Inngest"] },
+      { group: "Platform", items: ["Stream Video", "Polar", "Vercel", "Docker worker", "Vitest"] },
     ],
     features: [
-      { title: "Custom agents", body: "Create agents with their own instructions and generated avatars." },
-      { title: "AI in the call", body: "The agent joins the video call as a participant through OpenAI Realtime." },
-      { title: "Automatic summaries", body: "Transcripts become markdown overviews with timestamped notes." },
-      { title: "Recording & transcript", body: "Each meeting keeps its recording and a searchable transcript." },
-      { title: "Ask the meeting", body: "Ask AI after the call; the answer streams in, built from the summary and the transcript." },
-      { title: "Plans & limits", body: "Free plan: one agent, plus five meetings, 60 minutes of recording and 10 minutes of AI voice a month; upgrades via Polar." },
+      { title: "An AI in the room", body: "It joins by voice and can chat, wait to be called, keep time, or stay silent." },
+      { title: "Notes that point back", body: "Decisions and action items link to the moment they were said." },
+      { title: "Ask the meeting", body: "Ask about one meeting or all of them; answers come with timestamps." },
+      { title: "Memory", body: "The agent starts the next call knowing what was decided in the last one." },
+      { title: "Practice mode", body: "Mock IELTS tests, interviews and sales calls, scored at the end." },
+      { title: "Guests welcome", body: "Join from a link without an account; the host lets people in." },
     ],
     challenges: [
       {
-        title: "AI work that outlives a request",
+        title: "A voice that must not drop",
         problem:
-          "Fetching, parsing and summarizing a transcript can take far longer than a serverless request is allowed to run.",
+          "Serverless functions freeze once they respond, so an agent connected from one could vanish in the middle of a call.",
         approach:
-          "Webhooks only persist state and emit events. Inngest runs the pipeline as separate steps, so a failed model call retries without refetching the transcript.",
+          "A separate long-running worker holds the voice connection. The web app hands it each live meeting with a signed request, and it leaves when the call ends or the AI minutes run out.",
       },
       {
-        title: "Who said what",
-        problem:
-          "Transcript lines carry raw speaker IDs that can belong to either a human user or an AI agent.",
+        title: "Vietnamese transcripts",
+        problem: "The video provider's transcription does not support Vietnamese, so its text could not be used for the notes.",
         approach:
-          "Collect unique speaker IDs, query both the users and agents tables, and merge them before the transcript reaches the summarizer.",
+          "Keep the provider's timeline of who spoke when, and have Gemini transcribe the recording again in time windows against that timeline.",
       },
       {
-        title: "A call is a state machine",
-        problem:
-          "Session start, participant leave, session end, transcript ready and recording ready arrive as separate, asynchronous webhooks.",
+        title: "Long jobs that fail halfway",
+        problem: "Transcribing and summarising a long call takes far longer than one request may run, and any model call can fail.",
         approach:
-          "Map each event type to one meeting-status transition in a single handler, keeping the lifecycle explicit and easy to debug.",
+          "Each stage is its own Inngest step with its own retries, so a failed summary does not transcribe the call again.",
+      },
+    ],
+  },
+  {
+    slug: "robotaxi-seg",
+    index: "09",
+    title: "RoboTaxi Segmentation",
+    tagline: "A one-day competition with a locked YOLO model, where only better data could raise the score.",
+    summary:
+      "I checked the labels, balanced the rare classes and ran the training. The public score went from the team's first 53.36 to 58.16.",
+    year: "2026",
+    status: "Competition entry",
+    kind: "Data-centric computer vision · Team competition",
+    role: "Team 14 — my part: label checks, class balancing, training runs and the entry we selected",
+    focus: "Improving data when the model is fixed",
+    tags: ["YOLO26-seg", "PyTorch", "Python", "COCO", "ONNX", "Colab"],
+    image: {
+      src: "/projects/robotaxi-score.webp",
+      alt: "Line chart of my four submissions: 49.99, 55.40, 58.16 after adding COCO images, then 56.80 after one more epoch. A dashed line marks the team's first submission at 53.36",
+      width: 1440,
+      height: 900,
+    },
+    gallery: [
+      {
+        src: "/projects/robotaxi-classes.webp",
+        alt: "Dot plot of AP@50 for 11 classes, comparing the team's first submission with the best one",
+        width: 1440,
+        height: 900,
+        caption: "Per-class AP@50 on the public test set: nine classes improved, Bicycle and Pedestrian did not",
+      },
+    ],
+    links: [],
+    linksNote:
+      "Competition code is not published. Training data: Mapillary Vistas (CC BY-NC-SA 4.0), IDD and COCO 2017; no dataset images are shown here.",
+    overview: [
+      "In the AIInAction RoboTaxi Data-Centric Competition (November 2026) everyone trained the same small model, YOLO26n-seg at 640 px, to outline 11 kinds of vehicles, people and signs on Vietnamese streets. You could only win with better data and better training.",
+      "The team merged 15,260 public street images, and a teammate's first submission scored 53.36. I took the data from there: checked every label, balanced the classes, added about 6,000 COCO images, and trained on a free Colab GPU overnight.",
+      "The best run scored 58.16 on the public leaderboard. The score is 100 × √(mask mAP@50), so that is a mask mAP@50 of 33.8.",
+    ],
+    problem:
+      "All 11 classes count equally, but the data does not treat them that way: 52,406 cars in the training set against 777 bicycles. Most images came from abroad while the test set is Vietnam, and a free Colab session lasts about four hours.",
+    solution:
+      "Read the scoring code first, then let each rule settle a decision: balance the rare classes, skip objects too small to count, choose checkpoints by the competition's own metric, and spend GPU time only on changes that one submission can test.",
+    contributions: [
+      "Ran automatic checks on all 15,260 labelled images against the organisers' guideline: removed 10 pedestrians drawn on top of riders, took 4 validation images that duplicated training ones out of validation, and flagged 424 doubtful rider labels to look at by eye.",
+      "Balanced the classes with repeat-factor sampling, so images with bicycles or cyclists appear about twice per epoch.",
+      "Found that two CPU cores decoding huge photos were the bottleneck, not the GPU. Resizing once to 800 px cut an epoch from 20.6 to about 14 minutes.",
+      "Saved the best checkpoint by mask mAP@50, the metric being scored, because the library's default picks by a different one.",
+      "Mapped about 6,000 COCO images onto the 11 classes, merging each rider with the bike as the guideline asks, and fine-tuned on the mix: 55.40 → 58.16.",
+      "Tried one more epoch, saw the score drop to 56.80, and kept the earlier model.",
+    ],
+    architecture: {
+      layers: [
+        { name: "Data", nodes: ["15,260 team images (Mapillary, IDD)", "+ about 6,000 COCO images"] },
+        { name: "Check", nodes: ["Guideline rules on every label", "Train/validation duplicates", "Doubtful labels reviewed by eye"] },
+        { name: "Prepare", nodes: ["Resize to 800 px", "Repeat-factor sampling"] },
+        { name: "Train", nodes: ["YOLO26n-seg, 640 px", "Runs timed to the session", "Best by mask mAP@50"] },
+        { name: "Submit", nodes: ["ONNX export", "One change per submission"] },
+      ],
+      flows: ["merged, 11 classes", "fixes and flags", "about 14 min per epoch", "best checkpoint"],
+      notes: [
+        "Every stage was backed up to Drive, so a dropped Colab session lost nothing.",
+        "Training ran for a set number of hours rather than epochs, so the learning rate always finished its schedule before the session ended.",
+      ],
+    },
+    stack: [
+      { group: "Model", items: ["YOLO26n-seg (Ultralytics)", "PyTorch", "ONNX"] },
+      { group: "Data", items: ["Mapillary Vistas", "IDD", "COCO 2017", "pycocotools"] },
+      { group: "Compute", items: ["Google Colab (T4)", "Google Drive"] },
+    ],
+    features: [
+      { title: "Rules before training", body: "Each scoring rule was turned into a decision about data or training." },
+      { title: "Every label checked", body: "All 15,260 images in under three minutes, then a look by eye at what was flagged." },
+      { title: "One change at a time", body: "Each submission tested a single idea, so the score said which idea worked." },
+    ],
+    challenges: [
+      {
+        title: "Validation that could not see progress",
+        problem:
+          "On the foreign validation images the last two models looked the same (mAP@50 0.492 and 0.491), but on Vietnamese streets they were 2.8 points apart.",
+        approach:
+          "Trusted the public test over validation for the final choice. Next time I would set aside a few hundred Vietnamese images to validate on.",
+      },
+      {
+        title: "Vehicles the data had never seen",
+        problem:
+          "Three-wheeled carts and cyclos fall under Other vehicle, but the training images mostly show Indian auto-rickshaws. That class reached only 12.9 AP.",
+        approach:
+          "Wrote a script to pre-label Vietnamese street photos for the weak classes, but there was no GPU time left to run it before the deadline. It is the first thing to do next.",
       },
     ],
   },
   {
     slug: "book-review",
-    index: "09",
+    index: "10",
     title: "Book Review Platform",
     tagline: "A Spring Boot API with JWT auth, roles and a React client.",
     summary:
-      "Readers browse and search a catalogue, write reviews and like others'; admins manage books and categories through the API. Backend-first, with a typed React client.",
+      "Readers search a catalogue, write reviews and like others'; admins manage books through the API.",
     year: "2026",
     status: "Live demo",
     kind: "Full-stack web app · Personal project",
@@ -1332,11 +1477,11 @@ const projectList: Project[] = [
   },
   {
     slug: "vehicle-telemetry",
-    index: "10",
+    index: "11",
     title: "Vehicle Telemetry System",
     tagline: "10 Hz sensor streaming to an Android Automotive dashboard.",
     summary:
-      "A Java Spring Boot backend simulates one vehicle's sensors (SensorSimulatorService), streams the readings over WebSocket to a Kotlin Android Automotive app, raises threshold warnings, and stores readings in PostgreSQL behind a REST API.",
+      "A Java backend simulates a car's sensors ten times a second and streams them live to a Kotlin dashboard.",
     year: "2026",
     status: "Source available",
     kind: "Backend + Android Automotive · Personal project",
@@ -1458,9 +1603,22 @@ export type ArchiveProject = {
 export const archive: ArchiveProject[] = [
   {
     year: "2026",
+    title: "YOLO pre-labelling, measured",
+    description:
+      "Course lab: YOLO drafts the boxes on street photos, I correct them in CVAT. It took 1.25 minutes a photo instead of 5, but the model missed about 3 in 10 objects on a small hand-labelled check, so every draft gets a review.",
+    stack: ["YOLO26", "YOLOE", "SAM 2.1", "CVAT", "Python"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/tinhne/K5-L2A-DAY08-2A202603145-LeVanTrungTinh-AIPrelabel",
+      },
+    ],
+  },
+  {
+    year: "2026",
     title: "L2 Data Foundation study notebook",
     description:
-      "A single offline HTML page for a 20-day data-labelling course: summaries, 700+ quiz questions with explanations, flashcards, timed mock exams and spaced repetition. Built from Markdown with checks that block lost content and private data.",
+      "One offline page for a 20-day data-labelling course: summaries, 700+ quiz questions, flashcards, mock exams and spaced repetition.",
     stack: ["Python", "HTML", "JavaScript", "Node test runner"],
     links: [],
   },
@@ -1468,7 +1626,7 @@ export const archive: ArchiveProject[] = [
     year: "2025",
     title: "Devhelp — Mezon developer bot",
     description:
-      "Bot for saving commands, logging bugs by severity and linking fixes, with case-insensitive keyword search and soft delete. Built for the Mezon Bot Challenge.",
+      "A chat bot that saves commands, logs bugs by severity and links their fixes. Built for the Mezon Bot Challenge.",
     stack: ["NestJS", "TypeScript", "PostgreSQL", "TypeORM", "Mezon SDK"],
     links: [
       { label: "GitHub", href: "https://github.com/tinhne/Devhelp-mezon" },
@@ -1482,7 +1640,7 @@ export const archive: ArchiveProject[] = [
     year: "2025",
     title: "Medical diagnosis chatbot",
     description:
-      "Team capstone: a symptom chatbot whose FastAPI service ranks likely diseases with an XGBoost model, behind a Spring Boot API with JWT auth, and hands unconfident cases to a doctor. An academic prototype: the model is trained on synthetic data (50,000 generated records, 43 diseases) and has no published evaluation.",
+      "Team capstone: a symptom chatbot that ranks likely diseases with XGBoost and hands unsure cases to a doctor. An academic prototype, trained on synthetic data.",
     stack: ["Python", "XGBoost", "Pandas", "FastAPI", "Spring Boot"],
     links: [{ label: "GitHub", href: "https://github.com/tinhne/capstons2" }],
   },
@@ -1557,7 +1715,7 @@ export const aiCapabilities: Capability[] = [
     items: [
       {
         name: "Gemini API",
-        detail: "Gemini Flash (@google/genai) writes structured meeting summaries in an Inngest job and streams Ask AI answers.",
+        detail: "Gemini Flash transcribes Vietnamese calls, writes the notes and answers questions with timestamps.",
         evidence: "project",
         refs: ["meet-ai"],
       },
@@ -1575,9 +1733,9 @@ export const aiCapabilities: Capability[] = [
       },
       {
         name: "Data-centric AI",
-        detail: "Ranking unlabeled driving frames by rarity and difficulty, with leakage tests and corrected statistics.",
+        detail: "Finding the rare frames worth labelling, checking every label, and balancing the classes before training.",
         evidence: "project",
-        refs: ["raredrive"],
+        refs: ["raredrive", "robotaxi", "labelgate"],
       },
       {
         name: "Models inside labelling tools",
@@ -1738,11 +1896,11 @@ export const skillGroups: SkillGroup[] = [
     key: "ai",
     title: "AI & product",
     skills: [
-      { name: "PyTorch", refs: ["raredrive", "cvat-autolabel"] },
-      { name: "Computer vision (YOLO, SAM, CLIP)", refs: ["raredrive", "cvat-autolabel"] },
+      { name: "PyTorch", refs: ["raredrive", "cvat-autolabel", "robotaxi"] },
+      { name: "Computer vision (YOLO, SAM, CLIP)", refs: ["raredrive", "cvat-autolabel", "robotaxi"] },
       { name: "LiDAR · 3D detection", refs: ["cvat-autolabel", "raredrive"] },
       { name: "LiDAR & vehicle-physics simulation", refs: ["vdrisafe"] },
-      { name: "Data labelling & QC (CVAT)", refs: ["cvat-autolabel", "raredrive"] },
+      { name: "Data labelling & QC (CVAT)", refs: ["cvat-autolabel", "raredrive", "labelgate", "robotaxi"] },
       { name: "Gemini API", refs: ["meet-ai", "retailops"] },
       { name: "OpenAI API", refs: ["meet-ai"] },
       { name: "Inngest", refs: ["meet-ai"] },
@@ -1789,6 +1947,16 @@ export const achievements: Achievement[] = [
       label: "Certificate",
       href: "https://res.cloudinary.com/dbgcpl6na/image/upload/v1790683242/lgdreamcode_amtb02.jpg",
     },
+    confirmed: true,
+  },
+  {
+    title: "RoboTaxi Data-Centric Competition",
+    org: "AIInAction",
+    kind: "Competition",
+    // Team result on the public leaderboard; the final ranking is not recorded here.
+    result: "Team 14 · Public score 58.16",
+    date: "Nov 2026",
+    link: { label: "Case study", href: "/work/robotaxi-seg" },
     confirmed: true,
   },
   {
