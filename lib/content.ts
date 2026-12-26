@@ -1217,7 +1217,7 @@ const projectList: Project[] = [
     problem:
       "A useful meeting assistant has to do three hard things at once: hold a live voice conversation, process long recordings without making anyone wait, and get Vietnamese right, which the video provider's own transcription does not support.",
     solution:
-      "Each part runs where it fits. The voice agent lives in a small always-on worker, the slow AI work runs as background steps that can retry on their own, and the web app only reads finished results from Postgres.",
+      "Each part runs where it fits. The voice agent lives in a small always-on worker, the slow AI work runs as background steps that can retry on their own, and the web app reads finished transcripts and notes from Postgres.",
     contributions: [
       "Built group calls: invite links, a waiting room, guests who join without an account, and four AI modes, from conversational to notes only.",
       "Moved the voice agent out of serverless functions, which freeze after responding and dropped it mid-call, into a long-running worker that signs its requests and counts the minutes the AI speaks.",
@@ -1242,7 +1242,7 @@ const projectList: Project[] = [
         "results stored, then searchable",
       ],
       notes: [
-        "Webhooks only record what happened and start a job; no AI work runs inside a request.",
+        "Webhooks only record what happened and start a job; transcripts and notes are never produced inside a request.",
         "OpenAI is used only for live voice. Every text task goes through Gemini.",
       ],
     },
@@ -1287,7 +1287,7 @@ const projectList: Project[] = [
     slug: "robotaxi-seg",
     index: "09",
     title: "RoboTaxi Segmentation",
-    tagline: "A one-day competition with a locked YOLO model, where only better data could raise the score.",
+    tagline: "A one-day competition with a locked YOLO model: the score had to come from better data.",
     summary:
       "I checked the labels, balanced the rare classes and ran the training. The public score went from the team's first 53.36 to 58.16.",
     year: "2026",
@@ -1316,28 +1316,29 @@ const projectList: Project[] = [
       "Competition code is not published. Training data: Mapillary Vistas (CC BY-NC-SA 4.0), IDD and COCO 2017; no dataset images are shown here.",
     overview: [
       "In the AIInAction RoboTaxi Data-Centric Competition (November 2026) everyone trained the same small model, YOLO26n-seg at 640 px, to outline 11 kinds of vehicles, people and signs on Vietnamese streets. You could only win with better data and better training.",
-      "The team merged 15,260 public street images, and a teammate's first submission scored 53.36. I took the data from there: checked every label, balanced the classes, added about 6,000 COCO images, and trained on a free Colab GPU overnight.",
+      "The team merged 15,260 public street images, and a teammate's first submission scored 53.36. I took the data from there: checked every label, balanced the classes, added about 6,000 COCO images, and continued training overnight on a free Colab GPU, starting from a checkpoint the team had already trained.",
       "The best run scored 58.16 on the public leaderboard. The score is 100 × √(mask mAP@50), so that is a mask mAP@50 of 33.8.",
     ],
     problem:
       "All 11 classes count equally, but the data does not treat them that way: 52,406 cars in the training set against 777 bicycles. Most images came from abroad while the test set is Vietnam, and a free Colab session lasts about four hours.",
     solution:
-      "Read the scoring code first, then let each rule settle a decision: balance the rare classes, skip objects too small to count, choose checkpoints by the competition's own metric, and spend GPU time only on changes that one submission can test.",
+      "Read the scoring code first, then let each rule settle a decision: balance the rare classes, skip objects too small to count, choose checkpoints by the competition's own metric, and fit each run into the hours a session allows.",
     contributions: [
-      "Ran automatic checks on all 15,260 labelled images against the organisers' guideline: removed 10 pedestrians drawn on top of riders, took 4 validation images that duplicated training ones out of validation, and flagged 424 doubtful rider labels to look at by eye.",
+      "Ran automatic checks on all 15,260 labelled images against the organisers' guideline: removed 10 pedestrians drawn on top of riders, took 4 validation images that duplicated training ones out of validation, and flagged 424 doubtful rider labels.",
+      "Looked through samples of the flagged labels: about 40% were real mistakes, so a bulk fix would have broken at least as many as it repaired. I left them as they were.",
       "Balanced the classes with repeat-factor sampling, so images with bicycles or cyclists appear about twice per epoch.",
       "Found that two CPU cores decoding huge photos were the bottleneck, not the GPU. Resizing once to 800 px cut an epoch from 20.6 to about 14 minutes.",
       "Saved the best checkpoint by mask mAP@50, the metric being scored, because the library's default picks by a different one.",
       "Mapped about 6,000 COCO images onto the 11 classes, merging each rider with the bike as the guideline asks, and fine-tuned on the mix: 55.40 → 58.16.",
-      "Tried one more epoch, saw the score drop to 56.80, and kept the earlier model.",
+      "Tried one more epoch without mosaic augmentation, saw the score drop to 56.80, and kept the earlier model.",
     ],
     architecture: {
       layers: [
         { name: "Data", nodes: ["15,260 team images (Mapillary, IDD)", "+ about 6,000 COCO images"] },
-        { name: "Check", nodes: ["Guideline rules on every label", "Train/validation duplicates", "Doubtful labels reviewed by eye"] },
+        { name: "Check", nodes: ["Guideline rules on every label", "Train/validation duplicates", "Flagged labels sampled by eye"] },
         { name: "Prepare", nodes: ["Resize to 800 px", "Repeat-factor sampling"] },
         { name: "Train", nodes: ["YOLO26n-seg, 640 px", "Runs timed to the session", "Best by mask mAP@50"] },
-        { name: "Submit", nodes: ["ONNX export", "One change per submission"] },
+        { name: "Submit", nodes: ["ONNX export", "Best public score selected"] },
       ],
       flows: ["merged, 11 classes", "fixes and flags", "about 14 min per epoch", "best checkpoint"],
       notes: [
@@ -1352,14 +1353,14 @@ const projectList: Project[] = [
     ],
     features: [
       { title: "Rules before training", body: "Each scoring rule was turned into a decision about data or training." },
-      { title: "Every label checked", body: "All 15,260 images in under three minutes, then a look by eye at what was flagged." },
-      { title: "One change at a time", body: "Each submission tested a single idea, so the score said which idea worked." },
+      { title: "Every label checked", body: "Automatic rules covered all 15,260 images in under three minutes; samples of the flagged ones were checked by eye." },
+      { title: "Runs you can compare", body: "Data version, settings and validation score were logged for each run, next to its public score." },
     ],
     challenges: [
       {
         title: "Validation that could not see progress",
         problem:
-          "On the foreign validation images the last two models looked the same (mAP@50 0.492 and 0.491), but on Vietnamese streets they were 2.8 points apart.",
+          "On the foreign validation images, the models before and after adding COCO looked the same (mAP@50 0.492 and 0.491). On the public test of Vietnamese streets they were 2.8 points apart.",
         approach:
           "Trusted the public test over validation for the final choice. Next time I would set aside a few hundred Vietnamese images to validate on.",
       },
@@ -1605,7 +1606,7 @@ export const archive: ArchiveProject[] = [
     year: "2026",
     title: "YOLO pre-labelling, measured",
     description:
-      "Course lab: YOLO drafts the boxes on street photos, I correct them in CVAT. It took 1.25 minutes a photo instead of 5, but the model missed about 3 in 10 objects on a small hand-labelled check, so every draft gets a review.",
+      "Course lab: YOLO drafts the boxes on street photos, I correct them in CVAT. It took 1.25 minutes a photo instead of 5, but the model missed about 3 in 10 objects on a small check, and the automatic checks caught only 5 of 12 planted errors. My verdict was rework, not release.",
     stack: ["YOLO26", "YOLOE", "SAM 2.1", "CVAT", "Python"],
     links: [
       {
