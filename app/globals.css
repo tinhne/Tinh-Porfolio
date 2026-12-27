@@ -362,3 +362,13 @@
     display: none;
   }
 }
+
+/* LiDAR viewer: time left before the next view */
+@keyframes tour-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
