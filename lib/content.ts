@@ -1313,7 +1313,7 @@ const projectList: Project[] = [
     ],
     links: [],
     linksNote:
-      "Competition code is not published. Training data: Mapillary Vistas (CC BY-NC-SA 4.0), IDD and COCO 2017; none of those images are shown here. The clip runs on nuScenes mini footage (© Motional, CC BY-NC-SA 4.0).",
+      "Competition code is not published. Training data: Mapillary Vistas (CC BY-NC-SA 4.0), IDD and COCO 2017; none of those images are shown here. The clip uses nuScenes mini footage (© Motional, CC BY-NC-SA 4.0) with outlines added, and is shared under the same licence.",
     overview: [
       "In the AIInAction RoboTaxi Data-Centric Competition (November 2026) everyone trained the same small model, YOLO26n-seg at 640 px, to outline 11 kinds of vehicles, people and signs on Vietnamese streets. You could only win with better data and better training.",
       "The team merged 15,260 public street images, and a teammate's first submission scored 53.36. I took the data from there: checked every label, balanced the classes, added about 6,000 COCO images, and continued training overnight on a free Colab GPU, starting from a checkpoint the team had already trained.",

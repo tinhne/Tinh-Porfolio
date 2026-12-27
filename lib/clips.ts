@@ -90,9 +90,9 @@ export const clips: Record<string, ClipInfo> = {
     height: 720,
     seconds: 12,
     source: "Made from real outputs",
-    alt: "Two street scenes. A line sweeps across and every car, bus, pedestrian, sign and traffic light gets a coloured outline that follows it.",
+    alt: "Two street scenes. A line sweeps across, and most cars, buses, pedestrians, signs and traffic lights get a coloured outline.",
     caption:
-      "The model we entered, run on two street scenes from outside its training data. Every object gets its own outline, frame by frame, with no tracking or smoothing. Footage: nuScenes mini (© Motional, CC BY-NC-SA 4.0).",
+      "The model we entered, run on two street scenes from outside its training data. Each object it finds gets its own outline, frame by frame. It still misses some, and one distant vehicle flips between bus and truck. Footage: nuScenes mini, © Motional, CC BY-NC-SA 4.0; outlines added, same licence.",
   },
   "book-review": {
     width: 1280,
