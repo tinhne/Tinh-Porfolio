@@ -1419,7 +1419,7 @@ const projectList: Project[] = [
     overview: [
       "Mọt is Vietnamese for bookworm. Anyone can browse, search and filter; signed-in readers keep shelves, write reviews, follow each other and get suggestions based on what they have read.",
       "It replaces my first Book Review app. The API moved from Spring Boot 3 to 4 with versioned migrations, and the React client became a Next.js site that renders book pages on the server.",
-      "It went online on 28 December 2026, so there are no reader reviews yet, and the site says so instead of showing made-up ones.",
+      "It went online on 28 December 2026, so there are no reader reviews yet, and each book page says so.",
     ],
     problem:
       "Vietnamese readers type titles without accents, and often with typos. Two people can review the same book at the same moment, and the average has to stay right. And a login that lasts for weeks should not sit where a page script can read it.",
