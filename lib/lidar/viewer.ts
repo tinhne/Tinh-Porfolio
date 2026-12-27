@@ -324,12 +324,13 @@ export function createViewer(canvas: HTMLCanvasElement, opt: ViewerOptions = {})
   function point(p: [number, number] | null) { pointer = p; if (!still && !raf) wake(); else if (still) draw(); }
   function pick(px: number, py: number) { if (!meta) return -1; const i = hit(px, py, 7); if (i >= 0) focusOn(i); return i; }
   function resize() {
+    if (!gl) return;
     const r = canvas.getBoundingClientRect(), first = W === 1; W = Math.max(1, r.width); H = Math.max(1, r.height);
     dpr = clamp(window.devicePixelRatio || 1, 1.5, opt.maxDpr ?? 2) * quality; // 1x screens are drawn at 1.5x and scaled down, which smooths the points
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h || !fbo) { canvas.width = w; canvas.height = h; target(); }
     if (!nudged && focus < 0) { aim = preset(view); if (first) cam = { ...aim }; } if (meta) draw();
   }
-  function destroy() { alive = false; abort.abort(); cancelAnimationFrame(raf); canvas.removeEventListener("webglcontextlost", onLost); pool.forEach((e) => e.remove()); gl!.getExtension("WEBGL_lose_context")?.loseContext(); }
+  function destroy() { alive = false; abort.abort(); cancelAnimationFrame(raf); canvas.removeEventListener("webglcontextlost", onLost); pool.forEach((e) => e.remove()); gl?.getExtension("WEBGL_lose_context")?.loseContext(); }
 
   (async () => {
     try {
