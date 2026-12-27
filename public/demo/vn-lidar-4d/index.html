@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VN-LiDAR-4D · demo tương tác</title>
+<meta name="description" content="Ba tình huống suýt va kiểu đường Việt Nam, 360 biến thể mô phỏng: đổi tốc độ, thời gian phản ứng, loại phanh và xem lại trong 3D cùng LiDAR mô phỏng.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%230d2a3a'/%3E%3Cpath d='M4 12V9M8 12V6M12 12V3' stroke='%233ad1e6' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div><b>VN-LiDAR-4D</b><small>Xưởng tình huống nguy hiểm</small></div>
+    <a class="back" href="/work/vdrisafe">← Case study</a>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Màn hình">
+    <button role="tab" data-tab="studio" class="on"><em>1</em>Xưởng biến thể</button>
+    <button role="tab" data-tab="case"><em>2</em>Đo từ camera</button>
+  </nav>
+</header>
+
+<div id="banner" class="banner"><b>Dữ liệu tổng hợp.</b> Các cảnh đều dựng bằng máy, không phải clip thật. Phanh và LiDAR chạy bằng mô hình tự viết, chưa kiểm bằng xe thật.
+<span lang="en">Synthetic scenes, interface in Vietnamese. Click a dot to replay that near-miss in 3D, swap ABS for locked wheels, or switch the simulated LiDAR on.</span></div>
+
+<section class="hero">
+  <p class="pitch">Một tình huống suýt va, <span>120 biến thể</span>. Đổi tốc độ, thời gian phản ứng hay loại phanh, rồi xem kết quả đổi theo.</p>
+  <div class="scen" id="scenPicker" role="radiogroup" aria-label="Chọn kịch bản"></div>
+  <div class="counters" id="counters"></div>
+</section>
+
+<main>
+  <section class="tab" id="tab-studio" role="tabpanel">
+    <div class="grid2 studio">
+      <div class="card">
+        <div class="card-h"><h2>Bản đồ nguy hiểm</h2><span class="muted small">Mỗi chấm là 1 tình huống: <b>nửa trái ABS</b>, <b>nửa phải bánh bó</b></span></div>
+        <div class="filters" id="filters"></div>
+        <div class="dist" id="distBar"></div>
+        <div class="scatter-wrap"><svg id="scatter" viewBox="0 0 600 400" role="img" aria-label="Bản đồ biến thể"></svg></div>
+        <div class="legend" id="legend"></div>
+        <details class="quick" open>
+          <summary>Thử nhanh: kéo để chọn tình huống gần nhất</summary>
+          <div class="sliders" id="sliders"></div>
+        </details>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2 id="vTitle">Biến thể</h2><span id="vBadge"></span></div>
+        <div class="viewer-host" id="host-studio"></div>
+        <div class="vinfo" id="vInfo"></div>
+        <div class="actions">
+          <button class="btn" id="btnLidar" hidden>◉ Mở tình huống có LiDAR</button>
+          <button class="btn" id="btnPair">⇄ Cùng tình huống, đổi phanh</button>
+          <button class="btn" id="btnDownload">⬇ Tải nhãn (JSON)</button>
+          <button class="btn ghost" id="btnFrame">{ } Nhãn frame hiện tại</button>
+        </div>
+        <pre class="json" id="frameJson" hidden></pre>
+      </div>
+    </div>
+    <div class="card phys" id="physCard">
+      <div class="card-h"><h2>Engine vật lý · xe mình</h2><span class="muted small" id="physSub">bước tính 1 ms · chạy cùng đồng hồ với cảnh 3D</span></div>
+      <div class="phys-grid">
+        <div class="phys-live">
+          <div class="abs-lamp" id="absLamp">ABS</div>
+          <div class="phys-nums" id="physNums"></div>
+          <div class="pj-h">Đường cong lốp (Pacejka): lực phanh / tải theo độ trượt</div>
+          <svg id="pjCurve" viewBox="0 0 300 170" role="img" aria-label="Đường cong lốp"></svg>
+          <div class="pj-h">Tải trên từng trục (dồn tải khi phanh)</div>
+          <div class="load-bars" id="loadBars"></div>
+        </div>
+        <div class="phys-charts" id="physCharts"></div>
+      </div>
+      <div class="muted small phys-note" id="physNote"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-case" role="tabpanel" hidden>
+    <div class="note warn" id="caseNote"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>Clip camera đứng yên</h2><span class="tag" id="caseTag"></span></div>
+        <div class="media casemedia" id="caseMedia"><canvas id="caseOv"></canvas></div>
+        <div class="casectl">
+          <button class="play" id="cPlay" aria-label="Phát">❚❚</button>
+          <input type="range" id="cScrub" min="0" max="1000" value="0" aria-label="Thời gian">
+          <button class="rate" id="cRate">1×</button>
+        </div>
+        <div class="chips" id="caseChips">
+          <label class="chk"><input type="checkbox" data-k="box" checked> Hộp 2D (giả lập)</label>
+          <label class="chk"><input type="checkbox" data-k="fit" checked> Điểm mốc fit</label>
+          <label class="chk"><input type="checkbox" data-k="chk" checked> Điểm kiểm tra</label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Quỹ đạo theo mét</h2><span class="muted small">nhìn từ trên xuống · cùng thời điểm với video</span></div>
+        <canvas id="caseBev" class="bev"></canvas>
+        <div class="legend small" id="bevLegend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Khoảng cách giữa 2 xe</h2><span class="muted small">nhãn suýt va = khoảng cách nhỏ nhất &lt; 1 m</span></div>
+      <svg id="caseGap" viewBox="0 0 900 230" role="img" aria-label="Khoảng cách theo thời gian"></svg>
+      <div class="legend small" id="gapLegend"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>Máy đo so với đáp án</h2><span class="muted small">đáp án chỉ có vì clip tổng hợp</span></div>
+        <div id="caseCmp"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Từng bước đo</h2><span class="tag" id="caseScore"></span></div>
+        <ol class="steps" id="caseSteps"></ol>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Phần kiểm định làm song song với VDriSafe (đội T025), chưa nối vào mã của VDriSafe.</span>
+  <span><a href="/work/vdrisafe">trungtinh.site</a></span>
+</footer>
+
+<template id="viewerTpl">
+  <div class="viewer" id="viewer">
+    <div class="stage" id="stage"></div>
+    <div class="hud" id="hud"></div>
+    <div class="flag" id="flag"></div>
+    <div class="gaptag" id="gapTag"></div>
+    <div class="cams" id="cams">
+      <button data-cam="chase" class="on">Bám sau</button>
+      <button data-cam="driver">Camera sim</button>
+      <button data-cam="top">Từ trên</button>
+      <button data-cam="orbit">Xoay tự do</button>
+    </div>
+    <div class="camnote" id="camNote"></div>
+    <div class="lidtag" id="lidTag"></div>
+    <div class="ctrl">
+      <button class="play" id="btnPlay" aria-label="Phát">▶</button>
+      <div class="scrub"><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Thời gian"><div class="marks" id="marks"></div></div>
+      <button class="rate" id="btnRate">1×</button>
+      <label class="chk"><input type="checkbox" id="chkBox" checked> Hộp nhãn 3D</label>
+      <label class="chk"><input type="checkbox" id="chkLidar"> LiDAR</label>
+    </div>
+  </div>
+</template>
+
+<script src="vendor/three-r128.min.js"></script>
+<script src="vendor/OrbitControls-r128.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

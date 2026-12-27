@@ -5,7 +5,7 @@ import { archive, projects, type Project } from "@/lib/content";
 import { clips } from "@/lib/clips";
 import { archiveLine, projectLine } from "@/lib/home-copy";
 import { cn } from "@/lib/utils";
-import { ClipLink } from "./clip";
+import { ClipCard, ClipLink } from "./clip";
 import { Reveal } from "./reveal";
 import { ParallaxImage } from "./parallax-image";
 import { ExternalLink, RegMarks, Tag } from "./primitives";
@@ -111,16 +111,20 @@ function ProjectCard({ project, delay }: { project: Project; delay: number }) {
       delay={delay}
       className="group relative flex flex-col border border-rule bg-panel/40 transition-colors duration-300 hover:border-rule-strong hover:bg-panel"
     >
-      <div className="relative aspect-[2/1] overflow-hidden border-b border-rule bg-panel sm:aspect-[16/10]">
-        <Image
-          src={project.image.src}
-          alt=""
-          width={project.image.width}
-          height={project.image.height}
-          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-          className="shot h-full w-full object-cover object-left-top group-hover:scale-[1.025]"
-        />
-      </div>
+      {clips[project.slug] ? (
+        <ClipCard slug={project.slug} title={project.title} />
+      ) : (
+        <div className="relative aspect-video overflow-hidden border-b border-rule bg-panel">
+          <Image
+            src={project.image.src}
+            alt=""
+            width={project.image.width}
+            height={project.image.height}
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+            className="shot h-full w-full object-cover object-left-top group-hover:scale-[1.025]"
+          />
+        </div>
+      )}
       <div className="flex flex-1 flex-col p-5 md:p-6">
         <p className="label flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-brand">P—{project.index}</span>

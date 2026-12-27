@@ -335,9 +335,9 @@ const projectList: Project[] = [
         caption: "Sim-to-real check: the predictor replayed on real KITTI and nuScenes drives, next to its simulation scores",
       },
     ],
-    links: [{ label: "Live demo", href: "https://demo.vdrisafe.workers.dev/", kind: "live" }],
+    links: [{ label: "Live demo of my part", href: "/demo/vn-lidar-4d", kind: "live" }],
     linksNote:
-      "The team repository is private. Every number here is measured in simulation; VDriSafe is not a driving system and makes no claim about real roads.",
+      "The demo is VN-LiDAR-4D only, on synthetic scenes, with a Vietnamese interface; the team's own replay demo is offline for now. The team repository is private. Every number here is measured in simulation; VDriSafe is not a driving system and makes no claim about real roads.",
     overview: [
       "The dangerous moments of Vietnamese traffic, a motorbike cutting across, a pedestrian stepping out behind a truck, a car shooting out of a narrow lane, happen every day but are almost absent from public driving datasets, and real crashes cannot be staged to teach a model.",
       "The team (T025 in the VinAI Practical Program, Demo Day December 2026) built them in simulation instead: 49 scenario families on 21 maps, including an OpenStreetMap map of Hanoi and narrow lanes. Every 0.1 s the loop goes scene → Unity with a 64-beam LiDAR → collision prediction → three warning levels → a planner that tries braking and steering options on a vehicle model → commands back to Unity, so each scene can be replayed with and without the AI.",
@@ -367,7 +367,7 @@ const projectList: Project[] = [
       ],
       notes: [
         "All prediction and avoidance numbers are measured in simulation and labelled as such.",
-        "The public demo plays back packaged runs; it does not compute live.",
+        "The live demo plays back runs computed beforehand; it does not simulate in the browser.",
       ],
     },
     stack: [
@@ -1313,7 +1313,7 @@ const projectList: Project[] = [
     ],
     links: [],
     linksNote:
-      "Competition code is not published. Training data: Mapillary Vistas (CC BY-NC-SA 4.0), IDD and COCO 2017; no dataset images are shown here.",
+      "Competition code is not published. Training data: Mapillary Vistas (CC BY-NC-SA 4.0), IDD and COCO 2017; none of those images are shown here. The clip runs on nuScenes mini footage (© Motional, CC BY-NC-SA 4.0).",
     overview: [
       "In the AIInAction RoboTaxi Data-Centric Competition (November 2026) everyone trained the same small model, YOLO26n-seg at 640 px, to outline 11 kinds of vehicles, people and signs on Vietnamese streets. You could only win with better data and better training.",
       "The team merged 15,260 public street images, and a teammate's first submission scored 53.36. I took the data from there: checked every label, balanced the classes, added about 6,000 COCO images, and continued training overnight on a free Colab GPU, starting from a checkpoint the team had already trained.",

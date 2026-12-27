@@ -8,8 +8,11 @@ import { clips } from "@/lib/clips";
 import { cn } from "@/lib/utils";
 import { RegMarks } from "./primitives";
 
-/** Plays while on screen, stops off screen. Starts paused for reduced motion and data saver. */
-function useClip(share = 0.35) {
+/**
+ * Plays while on screen, stops off screen. Starts paused for reduced motion and data saver.
+ * With `hover`, a mouse has to be over the surrounding card first, so a row of cards stays still.
+ */
+function useClip(share = 0.35, hover = false) {
   const video = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [wanted, setWanted] = useState(false);
@@ -23,9 +26,22 @@ function useClip(share = 0.35) {
       threshold: [0, share],
     });
     io.observe(el);
-    if (!save && !matchMedia("(prefers-reduced-motion: reduce)").matches) setWanted(true);
-    return () => io.disconnect();
-  }, [share]);
+    const auto = !save && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const card = hover && matchMedia("(hover: hover)").matches ? el.closest("li") : null;
+    const enter = () => setWanted(true);
+    const leave = () => setWanted(false);
+    if (auto && card) {
+      card.addEventListener("pointerenter", enter);
+      card.addEventListener("pointerleave", leave);
+    } else if (auto) {
+      setWanted(true);
+    }
+    return () => {
+      io.disconnect();
+      card?.removeEventListener("pointerenter", enter);
+      card?.removeEventListener("pointerleave", leave);
+    };
+  }, [share, hover]);
 
   useEffect(() => {
     const el = video.current!;
@@ -54,10 +70,23 @@ function useClip(share = 0.35) {
   return { media, bar, started, playing: wanted, toggle: () => setWanted((w) => !w) };
 }
 
-function Screen({ slug, sizes, eager, clip }: { slug: string; sizes: string; eager?: boolean; clip: ReturnType<typeof useClip> }) {
+function Screen({
+  slug,
+  sizes,
+  eager,
+  ratio,
+  clip,
+}: {
+  slug: string;
+  sizes: string;
+  eager?: boolean;
+  /** Crops the recording to this shape, from the top. Default: its own shape. */
+  ratio?: string;
+  clip: ReturnType<typeof useClip>;
+}) {
   const info = clips[slug];
   return (
-    <div className="relative overflow-hidden bg-panel" style={{ aspectRatio: `${info.width} / ${info.height}` }}>
+    <div className="relative overflow-hidden bg-panel" style={{ aspectRatio: ratio ?? `${info.width} / ${info.height}` }}>
       <Image
         src={`/clips/${slug}.webp`}
         alt=""
@@ -65,7 +94,7 @@ function Screen({ slug, sizes, eager, clip }: { slug: string; sizes: string; eag
         sizes={sizes}
         preload={eager}
         loading={eager ? "eager" : undefined}
-        className="object-cover"
+        className="object-cover object-top"
       />
       <video
         {...clip.media}
@@ -75,7 +104,7 @@ function Screen({ slug, sizes, eager, clip }: { slug: string; sizes: string; eag
         role="img"
         aria-label={info.alt}
         className={cn(
-          "absolute inset-0 size-full object-cover transition-opacity duration-500",
+          "absolute inset-0 size-full object-cover object-top transition-opacity duration-500",
           clip.started ? "opacity-100" : "opacity-0",
         )}
       />
@@ -89,13 +118,13 @@ function Screen({ slug, sizes, eager, clip }: { slug: string; sizes: string; eag
   );
 }
 
-function Toggle({ clip, className }: { clip: ReturnType<typeof useClip>; className?: string }) {
+function Toggle({ clip, name, className }: { clip: ReturnType<typeof useClip>; name?: string; className?: string }) {
   const Icon = clip.playing ? Pause : Play;
   return (
     <button
       type="button"
       onClick={clip.toggle}
-      aria-label={clip.playing ? "Pause the video" : "Play the video"}
+      aria-label={`${clip.playing ? "Pause" : "Play"} the ${name ? `${name} ` : ""}video`}
       className={cn("inline-flex size-11 items-center justify-center transition-colors", className)}
     >
       <Icon aria-hidden className="size-4" />
@@ -137,6 +166,22 @@ export function ClipLink({ slug, href, label }: { slug: string; href: string; la
       <Toggle
         clip={clip}
         className="absolute bottom-0 right-0 border-l border-t border-rule bg-panel text-ink-2 hover:bg-panel-2 hover:text-ink"
+      />
+    </div>
+  );
+}
+
+/** Small home-page card: plays under the mouse, or while on screen where there is no mouse. */
+export function ClipCard({ slug, title }: { slug: string; title: string }) {
+  const clip = useClip(0.75, true);
+  return (
+    <div className="relative border-b border-rule">
+      <Screen slug={slug} ratio="16 / 9" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" clip={clip} />
+      {/* Above the card's stretched link, so pausing doesn't open the case study. */}
+      <Toggle
+        clip={clip}
+        name={title}
+        className="absolute bottom-0 right-0 z-10 border-l border-t border-rule bg-panel text-ink-2 hover:bg-panel-2 hover:text-ink"
       />
     </div>
   );

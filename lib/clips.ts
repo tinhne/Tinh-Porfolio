@@ -85,4 +85,31 @@ export const clips: Record<string, ClipInfo> = {
     caption:
       "The sample meeting on the live site. Ask who does what, and the lines behind the answer light up in the transcript.",
   },
+  "robotaxi-seg": {
+    width: 1280,
+    height: 720,
+    seconds: 12,
+    source: "Made from real outputs",
+    alt: "Two street scenes. A line sweeps across and every car, bus, pedestrian, sign and traffic light gets a coloured outline that follows it.",
+    caption:
+      "The model we entered, run on two street scenes from outside its training data. Every object gets its own outline, frame by frame, with no tracking or smoothing. Footage: nuScenes mini (© Motional, CC BY-NC-SA 4.0).",
+  },
+  "book-review": {
+    width: 1280,
+    height: 800,
+    seconds: 17,
+    source: "Recorded on my machine",
+    alt: "Book Review: searching for a title, opening the book, giving it five stars with a short review, then liking another reader's review.",
+    caption:
+      "Search, open a book, rate it, post a review, like someone else's. The books, covers and readers are made up for the recording.",
+  },
+  "vehicle-telemetry": {
+    width: 1280,
+    height: 720,
+    seconds: 15,
+    source: "Recorded on my machine",
+    alt: "A dark car dashboard: the speed and RPM needles climb while fuel, engine temperature, battery and tire readings update.",
+    caption:
+      "A simulated car pulling away, streamed from the backend ten times a second. This is the app's own dashboard screen, drawn on a desktop instead of the car emulator.",
+  },
 };

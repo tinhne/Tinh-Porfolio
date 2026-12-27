@@ -403,7 +403,7 @@ export default async function CaseStudyPage({ params }: Props) {
                       {l.label}
                     </ExternalLink>
                     <span className="font-mono text-[13px] text-ink-4">
-                      {l.href.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                      {l.href.replace(/^https?:\/\//, "").replace(/\/$/, "").replace(/^\//, "trungtinh.site/")}
                     </span>
                   </li>
                 ))}
