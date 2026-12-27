@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { RegMarks } from "./primitives";
 
 /** Plays while on screen, stops off screen. Starts paused for reduced motion and data saver. */
-function useClip() {
+function useClip(share = 0.35) {
   const video = useRef<HTMLVideoElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [wanted, setWanted] = useState(false);
@@ -19,13 +19,13 @@ function useClip() {
   useEffect(() => {
     const el = video.current!;
     const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.intersectionRatio >= 0.35), {
-      threshold: [0, 0.35, 0.5],
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.intersectionRatio >= share), {
+      threshold: [0, share],
     });
     io.observe(el);
     if (!save && !matchMedia("(prefers-reduced-motion: reduce)").matches) setWanted(true);
     return () => io.disconnect();
-  }, []);
+  }, [share]);
 
   useEffect(() => {
     const el = video.current!;
@@ -127,7 +127,7 @@ export function ClipFigure({ slug }: { slug: string }) {
 
 /** Home page: the recording is the link to its case study, with the pause button beside it. */
 export function ClipLink({ slug, href, label }: { slug: string; href: string; label: string }) {
-  const clip = useClip();
+  const clip = useClip(0.75); // one at a time: neighbours share the screen on the home page
   return (
     <div className="relative border border-rule bg-panel">
       <RegMarks />

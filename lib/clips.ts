@@ -44,7 +44,7 @@ export const clips: Record<string, ClipInfo> = {
   labelgate: {
     width: 1280,
     height: 800,
-    seconds: 15,
+    seconds: 14,
     source: "Recorded on my machine",
     alt: "A labelgate report: a reviewer steps through suspected label errors, looks at each from above and confirms it with one key.",
     caption:
@@ -61,7 +61,7 @@ export const clips: Record<string, ClipInfo> = {
   "retailops-intelligence": {
     width: 1280,
     height: 800,
-    seconds: 19,
+    seconds: 15,
     source: "Recorded on my machine",
     alt: "RetailOps: from the overview to an oversold product, the score behind its priority, then a copilot answer that links to each record.",
     caption:
@@ -79,7 +79,7 @@ export const clips: Record<string, ClipInfo> = {
   "meet-ai": {
     width: 1280,
     height: 800,
-    seconds: 15,
+    seconds: 11,
     source: "Recorded on the live site",
     alt: "The Meet.AI site: clicking a line in a sample transcript, then asking who does what; the lines behind the answer light up.",
     caption:

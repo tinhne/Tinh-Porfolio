@@ -14,8 +14,8 @@ export function StreetBand() {
           </h2>
           <div className="max-w-[44ch]">
             <p className="text-pretty text-[17px] leading-relaxed text-ink-2">
-              I work on data for autonomous driving: finding the objects in clouds like this one, and
-              checking that the labels are right.
+              In the VinAI program I work on data for autonomous driving: finding the objects in clouds like
+              this one, and checking that the labels are right.
             </p>
             <Link href="/work/vdrisafe" className={`${button.quiet} -mb-3`}>
               <span className="link-draw">See the case study</span>

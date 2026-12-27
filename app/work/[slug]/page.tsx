@@ -248,8 +248,8 @@ export default async function CaseStudyPage({ params }: Props) {
               <div className="pb-14 md:pb-20">
                 <LidarViewer fig="LiDAR" start="sweep" />
                 <p className="mt-3 max-w-[80ch] text-pretty text-[15px] leading-relaxed text-ink-3">
-                  What the sensor sees. I made this street up and scanned it with the 32-beam LiDAR simulator I wrote.
-                  It shows the kind of data, not one of the test scenes.
+                  What a LiDAR sensor sees: a made-up street, scanned with the 32-beam simulator I wrote. It is not
+                  VDriSafe data or one of its test scenes.
                 </p>
               </div>
             )}
