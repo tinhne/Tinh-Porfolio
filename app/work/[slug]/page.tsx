@@ -5,7 +5,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { projects, site, type Shot } from "@/lib/content";
+import { clips } from "@/lib/clips";
 import { ArchitectureDiagram } from "@/components/portfolio/architecture-diagram";
+import { ClipFigure } from "@/components/portfolio/clip";
+import { LidarViewer } from "@/components/portfolio/lidar-viewer";
 import { ExternalLink, RegMarks, Tag } from "@/components/portfolio/primitives";
 import { ProjectStatus } from "@/components/portfolio/projects";
 import { Reveal } from "@/components/portfolio/reveal";
@@ -180,22 +183,28 @@ export default async function CaseStudyPage({ params }: Props) {
         </header>
 
         <figure className="fade-up relative mt-14 md:mt-20" style={{ animationDelay: "0.45s" }}>
-          <div className="relative overflow-hidden border border-rule bg-panel">
-            <RegMarks />
-            <Image
-              src={project.image.src}
-              alt={project.image.alt}
-              width={project.image.width}
-              height={project.image.height}
-              preload
-              loading="eager"
-              sizes="(min-width: 1320px) 1224px, 100vw"
-              className="h-auto w-full"
-            />
-          </div>
-          <figcaption className="mt-3 max-w-[80ch] text-pretty text-[15px] leading-relaxed text-ink-3">
-            {project.image.alt}
-          </figcaption>
+          {clips[project.slug] ? (
+            <ClipFigure slug={project.slug} />
+          ) : (
+            <>
+              <div className="relative overflow-hidden border border-rule bg-panel">
+                <RegMarks />
+                <Image
+                  src={project.image.src}
+                  alt={project.image.alt}
+                  width={project.image.width}
+                  height={project.image.height}
+                  preload
+                  loading="eager"
+                  sizes="(min-width: 1320px) 1224px, 100vw"
+                  className="h-auto w-full"
+                />
+              </div>
+              <figcaption className="mt-3 max-w-[80ch] text-pretty text-[15px] leading-relaxed text-ink-3">
+                {project.image.alt}
+              </figcaption>
+            </>
+          )}
         </figure>
 
         <div className="mt-16 grid grid-cols-1 gap-10 md:mt-20 lg:grid-cols-12 lg:gap-8">
@@ -234,6 +243,16 @@ export default async function CaseStudyPage({ params }: Props) {
                 ))}
               </div>
             </Block>
+
+            {project.slug === "vdrisafe" && (
+              <div className="pb-14 md:pb-20">
+                <LidarViewer fig="LiDAR" start="sweep" />
+                <p className="mt-3 max-w-[80ch] text-pretty text-[15px] leading-relaxed text-ink-3">
+                  What the sensor sees. I made this street up and scanned it with the 32-beam LiDAR simulator I wrote.
+                  It shows the kind of data, not one of the test scenes.
+                </p>
+              </div>
+            )}
 
             <Block id="problem" n={2} title="Problem & solution">
               <div className="grid grid-cols-1 gap-px bg-rule md:grid-cols-2">

@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { archive, projects, type Project } from "@/lib/content";
+import { clips } from "@/lib/clips";
 import { archiveLine, projectLine } from "@/lib/home-copy";
 import { cn } from "@/lib/utils";
+import { ClipLink } from "./clip";
 import { Reveal } from "./reveal";
 import { ParallaxImage } from "./parallax-image";
 import { ExternalLink, RegMarks, Tag } from "./primitives";
@@ -37,17 +39,21 @@ function FeaturedProject({ project, flip }: { project: Project; flip: boolean })
       className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-8"
     >
       <Reveal className={cn("lg:col-span-7", flip && "lg:order-2")}>
-        <Link
-          href={href}
-          className="group relative block border border-rule bg-panel"
-          aria-label={`Read the ${project.title} case study`}
-          data-cursor="View"
-        >
-          <RegMarks />
-          <div className="relative aspect-[16/10] overflow-hidden">
-            <ParallaxImage shot={project.image} sizes="(min-width: 1024px) 760px, 100vw" />
-          </div>
-        </Link>
+        {clips[project.slug] ? (
+          <ClipLink slug={project.slug} href={href} label={`Read the ${project.title} case study`} />
+        ) : (
+          <Link
+            href={href}
+            className="group relative block border border-rule bg-panel"
+            aria-label={`Read the ${project.title} case study`}
+            data-cursor="View"
+          >
+            <RegMarks />
+            <div className="relative aspect-[16/10] overflow-hidden">
+              <ParallaxImage shot={project.image} sizes="(min-width: 1024px) 760px, 100vw" />
+            </div>
+          </Link>
+        )}
       </Reveal>
 
       <Reveal
