@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { archive, projects, type Project } from "@/lib/content";
+import { archiveLine, projectLine } from "@/lib/home-copy";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 import { ParallaxImage } from "./parallax-image";
@@ -70,9 +71,6 @@ function FeaturedProject({ project, flip }: { project: Project; flip: boolean })
         <p className="mt-4 text-pretty text-xl leading-snug tracking-[-0.01em] text-ink">
           {project.tagline}
         </p>
-        <p className="mt-4 max-w-[52ch] text-pretty text-[17px] leading-[1.65] text-ink-2">
-          {project.summary}
-        </p>
         <p className="mt-5 max-w-[56ch] text-pretty text-[15px] leading-relaxed text-ink-3">
           {project.role}
         </p>
@@ -130,7 +128,9 @@ function ProjectCard({ project, delay }: { project: Project; delay: number }) {
             {project.title}
           </Link>
         </h4>
-        <p className="mt-2.5 text-pretty text-[16px] leading-relaxed text-ink-2">{project.tagline}</p>
+        <p className="mt-2.5 text-pretty text-[16px] leading-relaxed text-ink-2">
+          {projectLine[project.slug] ?? project.tagline}
+        </p>
         {/* Solo work is the default here; on team projects, say which part was mine. */}
         {project.role.startsWith("Team") && (
           <p className="mt-3 text-pretty text-[15px] leading-relaxed text-ink-3">{project.role}</p>
@@ -204,7 +204,7 @@ export function Projects() {
                 </span>
                 <div className="md:col-span-6">
                   <p className="text-[18px] font-medium tracking-tight text-ink">{item.title}</p>
-                  <p className="mt-1.5 text-pretty text-[16px] leading-relaxed text-ink-3">{item.description}</p>
+                  <p className="mt-1.5 text-pretty text-[16px] leading-relaxed text-ink-3">{archiveLine[item.title] ?? item.description}</p>
                 </div>
                 <div className="hidden flex-wrap content-start gap-1.5 md:col-span-3 md:flex md:pt-1">
                   {item.stack.map((s) => (

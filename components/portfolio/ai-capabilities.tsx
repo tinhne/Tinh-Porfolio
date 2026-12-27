@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { aiCapabilities, evidenceLabels, type Capability } from "@/lib/content";
+import { capabilityLine } from "@/lib/home-copy";
 import { cn } from "@/lib/utils";
 import { EvidenceMark, RefLinks } from "./primitives";
 
@@ -19,13 +20,12 @@ function CapabilityItems({ capability }: { capability: Capability }) {
             <EvidenceMark kind={item.evidence} className="mt-[0.4em]" />
             <div>
               <p className="text-[16px] font-medium text-ink">{item.name}</p>
-              <p className="mt-0.5 font-mono text-[11.5px] uppercase tracking-[0.1em] text-ink-4">
-                {evidenceLabels[item.evidence]}
-              </p>
+              {/* The mark is explained by the legend above the list. */}
+              <p className="sr-only">{evidenceLabels[item.evidence]}</p>
             </div>
           </div>
           <div className="pl-5 sm:pl-0">
-            <p className="text-[16px] leading-relaxed text-ink-3">{item.detail}</p>
+            <p className="text-[16px] leading-relaxed text-ink-3">{capabilityLine[item.name] ?? item.detail}</p>
             {item.refs && (
               <p className="mt-1.5 text-ink-4">
                 <span className="font-mono text-[12px]">→ </span>

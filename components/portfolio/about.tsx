@@ -1,4 +1,5 @@
 import { about, approach, exploring } from "@/lib/content";
+import { aboutCopy, approachLine } from "@/lib/home-copy";
 import { Reveal } from "./reveal";
 import { ScrollText } from "./scroll-text";
 import { SectionHeader } from "./section-header";
@@ -32,10 +33,10 @@ export function About() {
 
           <div className="lg:col-span-8">
             <ScrollText
-              text={about.paragraphs[0]}
+              text={aboutCopy[0]}
               className="text-[clamp(1.375rem,2.5vw,2.125rem)] font-medium leading-[1.3] tracking-[-0.025em] text-ink"
             />
-            {about.paragraphs.slice(1).map((paragraph) => (
+            {aboutCopy.slice(1).map((paragraph) => (
               <Reveal key={paragraph}>
                 <p className="mt-6 max-w-[64ch] text-pretty text-[18px] leading-[1.65] text-ink-2">
                   {paragraph}
@@ -70,7 +71,7 @@ export function About() {
                 <span className="pt-1 font-mono text-[12px] text-brand">0{i + 1}</span>
                 <div>
                   <p className="text-[19px] font-medium tracking-tight text-ink sm:mt-5 sm:text-xl">{step.title}</p>
-                  <p className="mt-1.5 text-[16px] leading-relaxed text-ink-3 sm:mt-2">{step.body}</p>
+                  <p className="mt-1.5 text-[16px] leading-relaxed text-ink-3 sm:mt-2">{approachLine[step.title] ?? step.body}</p>
                 </div>
               </Reveal>
             ))}
@@ -84,23 +85,19 @@ export function About() {
               Currently exploring
             </h3>
             <p className="mt-3 max-w-[34ch] text-[16px] leading-relaxed text-ink-3">
-              Areas I&apos;m actively learning. Interested, practising — not claiming expertise.
+              Areas I&apos;m actively learning, not claiming expertise in.
             </p>
           </Reveal>
-          <ul className="border-t border-rule lg:col-span-8">
+          <ul className="grid grid-cols-1 border-t border-rule sm:grid-cols-2 sm:gap-x-8 lg:col-span-8">
             {exploring.map((item, i) => (
               <Reveal
                 as="li"
                 key={item.topic}
                 delay={i * 0.05}
-                className="group grid grid-cols-1 gap-1 border-b border-rule py-4 sm:grid-cols-[1fr_1.3fr_auto] sm:items-baseline sm:gap-6"
+                className="group border-b border-rule py-4"
               >
                 <span className="text-[16px] text-ink transition-colors group-hover:text-brand">
                   {item.topic}
-                </span>
-                <span className="text-[15px] text-ink-3">{item.detail}</span>
-                <span className="label hidden border border-dashed border-rule-strong px-2 py-0.5 text-[11px] text-ink-4 sm:inline">
-                  Learning
                 </span>
               </Reveal>
             ))}

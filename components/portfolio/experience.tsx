@@ -1,4 +1,4 @@
-import { experience } from "@/lib/content";
+import { homeJobs } from "@/lib/home-copy";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 import { ExternalLink, Tag } from "./primitives";
@@ -21,7 +21,7 @@ export function Experience() {
         />
 
         <ol className="mt-12 md:mt-16">
-          {experience.map((job, i) => (
+          {homeJobs.map((job, i) => (
             <Reveal
               as="li"
               key={job.company}
@@ -69,9 +69,11 @@ export function Experience() {
                   )}
                 </h3>
                 <p className="mt-1.5 text-[16px] text-ink-2">{job.role}</p>
-                <p className="mt-5 max-w-[62ch] text-[16px] leading-relaxed text-ink-3">
-                  {job.context}
-                </p>
+                {job.context && (
+                  <p className="mt-5 max-w-[62ch] text-[16px] leading-relaxed text-ink-3">
+                    {job.context}
+                  </p>
+                )}
 
                 <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
                   <ul className="space-y-3 md:col-span-8">

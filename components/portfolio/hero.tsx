@@ -34,7 +34,7 @@ function Line({
 const spec = [
   { label: "Focus", value: "Full-stack & AI-powered products" },
   { label: "Stack", value: "TypeScript · Java · PostgreSQL" },
-  { label: "Now", value: "Product engineering at Margick" },
+  { label: "Now", value: "Software Engineer at Margick" },
   { label: "Learning", value: "VinAI Practical Program, VinUni" },
   { label: "Before", value: "Backend intern at Tomosia" },
 ];
@@ -92,10 +92,6 @@ export function Hero() {
                 its LCP time waited for the entrance animation to finish. */}
             <p className="lead max-w-[34ch] text-ink-2">
               {site.statement}
-            </p>
-            <p className="mt-5 max-w-[46ch] text-[16px] leading-relaxed text-ink-3">
-              I focus on the parts users never see but always feel — APIs, data, background jobs —
-              and increasingly on the AI features built on top of them.
             </p>
 
             <div

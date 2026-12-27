@@ -87,18 +87,17 @@ export function AiBuilder() {
           muted="Engineering beyond prompts."
           intro={
             <>
-              I use AI in two places: <span className="text-ink">inside products</span>, as features
-              people actually touch, and <span className="text-ink">inside my workflow</span>, as a
-              tool that makes me faster. In both, the design, the review and the testing stay my
-              responsibility.
+              I use AI <span className="text-ink">inside products</span> and{" "}
+              <span className="text-ink">inside my workflow</span>. The design, the review and the
+              testing stay my responsibility.
             </>
           }
         />
 
         <Reveal delay={0.1}>
           <p className="mt-8 max-w-[62ch] border-l border-pulse/60 pl-4 text-[16px] leading-relaxed text-ink-3">
-            To be precise about it: I&apos;m an application engineer, not an ML researcher. I
-            fine-tune and evaluate existing models, and build reliable software around them.
+            I&apos;m an application engineer, not an ML researcher: I fine-tune and evaluate existing
+            models, and build reliable software around them.
           </p>
         </Reveal>
 
