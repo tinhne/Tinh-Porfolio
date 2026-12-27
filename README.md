@@ -30,7 +30,7 @@ Source code for [trungtinh.site](https://trungtinh.site), the portfolio of Lê V
 | 04 | [Gói](https://trungtinh.site/work/goi) | 3D gift-box product with VietQR payments and an ops console |
 | 05 | [RetailOps Intelligence](https://trungtinh.site/work/retailops-intelligence) | B2B operations inbox with deterministic rules and a grounded AI copilot |
 | 06 | [Meet.AI](https://trungtinh.site/work/meet-ai) | AI meeting assistant with a real-time voice agent |
-| 07 | [Book Review Platform](https://trungtinh.site/work/book-review) | Spring Boot API with JWT and role-based access, React client |
+| 07 | [Mọt · Book Review](https://trungtinh.site/work/book-review) | Vietnamese book review site: Spring Boot API with typo-tolerant search, Next.js web app |
 | 08 | [Vehicle Telemetry](https://trungtinh.site/work/vehicle-telemetry) | 10 Hz telemetry over WebSocket to an Android Automotive dashboard |
 
 <picture>

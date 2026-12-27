@@ -104,7 +104,7 @@ export default async function CaseStudyPage({ params }: Props) {
     description: project.summary,
     url: `${site.url}/work/${project.slug}`,
     author: { "@type": "Person", name: site.name, url: site.url },
-    codeRepository: project.links.find((l) => l.kind === "github")?.href,
+    codeRepository: project.links.find((l) => l.kind === "github" && !l.earlier)?.href,
     programmingLanguage: project.tags,
     // `year` can be a range; schema.org wants a single date.
     dateCreated: project.year.slice(0, 4),

@@ -10,13 +10,13 @@ import { Cursor } from "@/components/portfolio/cursor";
 import { site } from "@/lib/content";
 
 const geist = Geist({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
   variable: "--font-geist-sans",
   display: "swap",
 });
 
 const geistMono = Geist_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
   variable: "--font-geist-mono",
   display: "swap",
 });

@@ -77,7 +77,7 @@ export type RefId =
 export const refs: Record<RefId, { label: string; href: string }> = {
   retailops: { label: "RetailOps Intelligence", href: "/work/retailops-intelligence" },
   "meet-ai": { label: "Meet.AI", href: "/work/meet-ai" },
-  "book-review": { label: "Book Review", href: "/work/book-review" },
+  "book-review": { label: "Mọt", href: "/work/book-review" },
   "vehicle-telemetry": {
     label: "Vehicle Telemetry",
     href: "/work/vehicle-telemetry",
@@ -267,7 +267,8 @@ export type Project = {
   tags: string[];
   image: Shot;
   gallery: Shot[];
-  links: { label: string; href: string; kind: "github" | "live" | "demo" }[];
+  /** `earlier`: source of a version that is no longer the live one. */
+  links: { label: string; href: string; kind: "github" | "live" | "demo"; earlier?: true }[];
   linksNote?: string;
   overview: string[];
   problem: string;
@@ -1376,103 +1377,120 @@ const projectList: Project[] = [
   {
     slug: "book-review",
     index: "10",
-    title: "Book Review Platform",
-    tagline: "A Spring Boot API with JWT auth, roles and a React client.",
+    title: "Mọt · Book Review",
+    tagline: "A Vietnamese book review site on Spring Boot, PostgreSQL and Next.js.",
     summary:
-      "Readers search a catalogue, write reviews and like others'; admins manage books through the API.",
+      "Readers find a book by mood, genre or a misspelled title, keep a shelf and write reviews. Live, with 1,804 books.",
     year: "2026",
     status: "Live demo",
     kind: "Full-stack web app · Personal project",
-    role: "Solo developer — API, data model, client",
-    focus: "Auth, transactions, API design",
-    tags: ["Java 21", "Spring Boot", "Spring Security", "JWT", "PostgreSQL", "React"],
+    role: "Solo developer — API, data model, web app",
+    focus: "Search, sign-in, data integrity",
+    tags: ["Java 21", "Spring Boot 4", "Spring Security", "PostgreSQL", "Next.js", "TypeScript"],
     image: {
       src: "/projects/book-review.webp",
-      alt: "Book Review home page with search, category filters and a grid of book covers",
+      alt: "Mọt home page: a search box and a fan of four book covers",
       width: 1600,
       height: 939,
     },
     gallery: [
       {
         src: "/projects/book-review.webp",
-        alt: "Book Review catalogue page",
+        alt: "Mọt home page with a search box and four book covers",
         width: 1600,
         height: 939,
-        caption: "Catalogue with search, category filters and sorting",
+        caption: "Home page: search first, or start from a mood",
+      },
+      {
+        src: "/projects/book-review-genre.webp",
+        alt: "Mọt genre page for classics, a grid of covers with titles and authors",
+        width: 1600,
+        height: 939,
+        caption: "A genre page. Books without a cover get a plain one with the title and author",
       },
     ],
     links: [
-      { label: "API source", href: "https://github.com/tinhne/book_review", kind: "github" },
-      { label: "Client source", href: "https://github.com/tinhne/book-review-frontend", kind: "github" },
-      { label: "Live demo", href: "https://book-review-frontend-eta.vercel.app/", kind: "live" },
+      { label: "Live demo", href: "https://mot-web.vercel.app/", kind: "live" },
+      { label: "First version: API source", href: "https://github.com/tinhne/book_review", kind: "github", earlier: true },
+      { label: "First version: client source", href: "https://github.com/tinhne/book-review-frontend", kind: "github", earlier: true },
     ],
+    linksNote:
+      "The site is in Vietnamese. Its API runs on a free plan and sleeps when nobody is around, so the first search can take about 15 seconds. The current source is private; the two repositories are the first version. Book covers come from Open Library.",
     overview: [
-      "A book catalogue with categories, search and reviews. Anyone can browse; signed-in readers write, edit and like reviews; admins manage the catalogue's books and categories through admin-only API endpoints.",
-      "The Spring Boot API owns every business rule. The React client stays thin: it renders, caches with TanStack Query and sends a bearer token.",
+      "Mọt is Vietnamese for bookworm. Anyone can browse, search and filter; signed-in readers keep shelves, write reviews, follow each other and get suggestions based on what they have read.",
+      "It replaces my first Book Review app. The API moved from Spring Boot 3 to 4 with versioned migrations, and the React client became a Next.js site that renders book pages on the server.",
+      "It went online on 28 December 2026, so there are no reader reviews yet, and the site says so instead of showing made-up ones.",
     ],
     problem:
-      "Public reads, authenticated writes and admin-only operations need clearly separated access rules. Reviews and likes touch several tables, and listing pages must stay fast with search and filters.",
+      "Vietnamese readers type titles without accents, and often with typos. Two people can review the same book at the same moment, and the average has to stay right. And a login that lasts for weeks should not sit where a page script can read it.",
     solution:
-      "A stateless Spring Security filter chain validates JWTs and enforces roles. Services own transaction boundaries, DTOs keep entities off the wire, and a single exception handler returns one consistent error shape.",
+      "PostgreSQL does the searching, with full-text and trigram matching on unaccented text. Each review write locks its book row and recomputes the totals in the same transaction. Sign-in goes through the web app, which keeps the long-lived token in an httpOnly cookie.",
     contributions: [
-      "Designed the PostgreSQL schema — users, books, categories, reviews, review likes — and mapped it with Spring Data JPA.",
-      "Implemented stateless JWT auth with a custom filter, USER / ADMIN roles, and public GET routes for browsing.",
-      "Built paginated, filterable endpoints for books and reviews with a shared page response format.",
-      "Avoided N+1 queries when showing which reviews the current user liked by batch-loading liked IDs in one query.",
-      "Enforced ownership: users can only edit their own reviews, otherwise the API returns 403.",
-      "Built the React + Vite client with TanStack Query, React Hook Form and Zod.",
+      "Designed the PostgreSQL schema (books, authors, shelves, reviews, follows, tags, sessions, audit log) and versioned it with Flyway.",
+      "Built search that ignores accents and forgives typos: “nha gia kym” finds Nhà giả kim.",
+      "Implemented sign-in with 15-minute JWTs, rotating refresh tokens and optional two-factor codes.",
+      "Kept ratings and like counts correct when several people write at once.",
+      "Collected the catalogue from Open Library and Wikidata: 1,804 books in 18 genres, 358 of them with a short Vietnamese introduction so far.",
+      "Built the web app in Next.js, with light and dark themes and layouts for phone and desktop.",
+      "Covered the API with 152 tests, 123 of them against a real PostgreSQL, and the web app with 110.",
     ],
     architecture: {
       layers: [
-        { name: "Client", nodes: ["React + Vite", "TanStack Query", "Axios + JWT"] },
-        { name: "Security", nodes: ["JwtAuthFilter", "SecurityConfig · roles", "CORS"] },
-        { name: "Web", nodes: ["Auth", "Books", "Categories", "Reviews", "Users", "Health"] },
-        { name: "Domain", nodes: ["Services · @Transactional", "DTOs + validation", "GlobalExceptionHandler"] },
-        { name: "Data", nodes: ["Spring Data JPA", "PostgreSQL"] },
+        { name: "Client", nodes: ["Next.js 16 · React 19", "Server-rendered pages", "Session routes · httpOnly cookie"] },
+        { name: "Security", nodes: ["JwtAuthFilter", "SecurityConfig · roles", "Rate limits", "CORS allowlist"] },
+        { name: "Web", nodes: ["Auth", "Books", "Search", "Reviews", "Shelves", "Profiles", "Admin"] },
+        { name: "Domain", nodes: ["Services · @Transactional", "DTOs + validation", "Suggestions", "Audit log"] },
+        { name: "Data", nodes: ["Spring Data JPA · SQL", "PostgreSQL · full-text + trigram", "Flyway"] },
       ],
       flows: [
-        "Bearer token on every request",
+        "Bearer token on signed-in requests",
         "authenticated principal",
         "request DTOs, validated",
-        "repositories",
+        "repositories and queries",
       ],
       notes: [
-        "GET routes for books, categories and reviews are public; everything else requires a valid token.",
-        "Errors map to typed exceptions (400 / 403 / 404) and one ErrorResponse shape.",
+        "Reading books, authors, genres and reviews is public; anything personal needs a valid token.",
+        "The API runs as a container and the web app as a Next.js project, both on Vercel in Singapore, next to a Neon PostgreSQL database.",
       ],
     },
     stack: [
-      { group: "Backend", items: ["Java 21", "Spring Boot 3.2", "Spring Security", "jjwt", "Bean Validation", "Lombok"] },
-      { group: "Data", items: ["PostgreSQL", "Spring Data JPA / Hibernate"] },
-      { group: "Frontend", items: ["React", "TypeScript", "Vite", "TanStack Query", "React Router", "React Hook Form + Zod", "Tailwind CSS"] },
-      { group: "Tooling", items: ["Maven", "Docker Compose", "HTTP request files"] },
+      { group: "Backend", items: ["Java 21", "Spring Boot 4.1", "Spring Security", "jjwt", "Bean Validation", "Bucket4j"] },
+      { group: "Data", items: ["PostgreSQL", "Spring Data JPA / Hibernate", "Flyway"] },
+      { group: "Frontend", items: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Radix UI"] },
+      { group: "Testing & hosting", items: ["JUnit + Testcontainers", "Vitest", "Playwright + axe", "Docker", "Vercel", "Neon"] },
     ],
     features: [
-      { title: "JWT authentication", body: "Register and log in; stateless tokens validated by a custom filter." },
-      { title: "Role-based access", body: "USER and ADMIN roles, with admin-only management endpoints." },
-      { title: "Search & filter", body: "Server-side pagination, text search and category filtering." },
-      { title: "Reviews & likes", body: "Write, edit and like reviews, with ownership checks on edits." },
-      { title: "Seed & health", body: "Data seeder for local runs and a health endpoint for deployment." },
+      { title: "Forgiving search", body: "No accents, a typo or half a title still finds the book; filter by genre, year and rating." },
+      { title: "Start from a mood", body: "Pick how you feel and get a matching row of books, no account needed." },
+      { title: "Shelves", body: "Want to read, reading, read, plus shelves of your own." },
+      { title: "Reviews", body: "Half-star ratings, spoiler warnings, comments and helpful votes; one review per reader and book." },
+      { title: "Suggestions with a reason", body: "Ranked from shelves, ratings and genres, spread across authors, each with the reason it is there." },
+      { title: "Your data", body: "Download your data or close your account from the settings page." },
     ],
     challenges: [
       {
-        title: "Consistent multi-table writes",
-        problem: "Creating or editing a review also touches counters and like records.",
+        title: "Titles nobody types exactly",
+        problem: "“Nhà giả kim” arrives as “nha gia kim”, or “nha gia kym”. A plain text match finds nothing.",
         approach:
-          "Keep the whole operation inside one @Transactional service method so any failure rolls everything back.",
+          "Index titles and authors with accents stripped, combine full-text and trigram similarity, and rank by how close the title is, so the right book comes first.",
       },
       {
-        title: "Likes without N+1",
-        problem:
-          "Showing ‘liked by you’ on a page of reviews can trigger one query per review.",
+        title: "Two reviews at the same moment",
+        problem: "If two requests read the same average and both write a new one, one review disappears from the total.",
         approach:
-          "Collect the page's review IDs and fetch the current user's liked IDs in a single query, then map in memory.",
+          "Lock the book row first, save the review, then recompute the totals from the reviews themselves, all in one transaction.",
       },
       {
-        title: "One error contract",
-        problem: "Validation, missing records and permission failures came back in different shapes.",
+        title: "A stolen login",
+        problem: "A refresh token lasts 30 days, so a copy of it would be a long-lived key.",
         approach:
-          "Typed exceptions plus a global handler that returns the same ErrorResponse for every failure.",
+          "Each token works once. If a used one comes back, the whole session is closed. A 30-second grace period covers two tabs refreshing together.",
+      },
+      {
+        title: "A server that falls asleep",
+        problem: "On a free plan the API stops when idle and needs about 15 seconds to come back.",
+        approach:
+          "The main pages are rendered ahead of time, so they open at once while the API wakes up. The first search, or a book page nobody has opened lately, still has to wait; fixing that takes an always-on server.",
       },
     ],
   },
@@ -1870,9 +1888,9 @@ export const skillGroups: SkillGroup[] = [
       { name: "TypeScript", refs: ["retailops", "meet-ai", "tomosia", "devhelp", "book-review"] },
       { name: "JavaScript", refs: ["margick", "clinic"] },
       { name: "React", refs: ["book-review", "clinic", "meet-ai", "raredrive"] },
-      { name: "Next.js", refs: ["retailops", "meet-ai", "tomosia", "goi"] },
+      { name: "Next.js", refs: ["retailops", "meet-ai", "tomosia", "goi", "book-review"] },
       { name: "three.js · React Three Fiber", refs: ["goi", "raredrive"] },
-      { name: "TanStack Query", refs: ["retailops", "meet-ai", "book-review"] },
+      { name: "TanStack Query", refs: ["retailops", "meet-ai"] },
       { name: "Tailwind CSS", refs: ["meet-ai", "book-review"] },
       { name: "HTML & CSS", refs: ["margick", "meet-ai"] },
     ],
@@ -1887,7 +1905,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "Drizzle ORM", refs: ["meet-ai"] },
       { name: "Spring Data JPA", refs: ["book-review", "vehicle-telemetry"] },
       { name: "Docker", refs: ["retailops", "tomosia", "vehicle-telemetry", "book-review", "goi"] },
-      { name: "Playwright & pytest", refs: ["retailops"] },
+      { name: "Playwright & pytest", refs: ["retailops", "book-review"] },
       { name: "Git", refs: ["tomosia", "margick"] },
       { name: "Linux & Bash", refs: ["tomosia"] },
       { name: "Vercel", refs: ["meet-ai", "book-review"] },

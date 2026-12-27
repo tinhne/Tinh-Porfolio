@@ -97,11 +97,11 @@ export const clips: Record<string, ClipInfo> = {
   "book-review": {
     width: 1280,
     height: 800,
-    seconds: 17,
-    source: "Recorded on my machine",
-    alt: "Book Review: searching for a title, opening the book, giving it five stars with a short review, then liking another reader's review.",
+    seconds: 15,
+    source: "Recorded on the live site",
+    alt: "Mọt: picking two moods on the home page changes the row of books, then a search for “nha gia kym” finds Nhà giả kim and opens its page.",
     caption:
-      "Search, open a book, rate it, post a review, like someone else's. The books, covers and readers are made up for the recording.",
+      "Pick a mood, get a row of books. Then search with a typo and no accents: “nha gia kym” still finds Nhà giả kim (The Alchemist).",
   },
   "vehicle-telemetry": {
     width: 1280,
